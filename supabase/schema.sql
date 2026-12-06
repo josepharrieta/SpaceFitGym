@@ -136,6 +136,11 @@ create policy "personal autenticado" on public.productos for all to authenticate
 drop policy if exists "personal autenticado" on public.citas;
 create policy "personal autenticado" on public.citas     for all to authenticated using (true) with check (true);
 
+-- Permisos de tabla para el personal con sesión (en proyectos nuevos de Supabase no vienen por defecto;
+-- sin esto la app entra pero todas las lecturas fallan con «permission denied»). La RLS de arriba sigue aplicando.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.clientes, public.pagos, public.productos, public.citas to authenticated;
+
 grant execute on function public.registrar_pago(uuid, date, public.plan_tipo, public.metodo_pago) to authenticated;
 grant execute on function public.ajustar_stock(uuid, integer) to authenticated;
 
