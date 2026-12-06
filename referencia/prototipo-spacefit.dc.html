@@ -1,0 +1,1213 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>SpaceFit Gym · Sistema de control</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;background:#111418;color:#EEF2F6;-webkit-font-smoothing:antialiased}
+a{color:#7DD3F5}a:hover{color:#B9E8FA}
+.sf-root{position:relative;min-height:100vh;overflow-x:hidden;background:#121519}
+.sf-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1b2129 0%,#121519 60%,#0d1013 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);animation:sfDrift 22s ease-in-out infinite}
+.h-title{font-family:'Space Grotesk','Inter',sans-serif;letter-spacing:-.01em}
+.glass{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.05) 45%,rgba(255,255,255,.035) 100%);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.04),0 24px 60px rgba(0,0,0,.35);border-radius:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:14px;font:600 14px/1 'Inter',sans-serif;cursor:pointer;border:1px solid rgba(255,255,255,.16);color:#F3F6F9;background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);transition:background .18s,border-color .18s,transform .12s;text-decoration:none;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.15);color:#fff}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,.nav-btn:focus-visible,.pill:focus-visible,.icon-btn:focus-visible{outline:2px solid #38BDF8;outline-offset:2px}
+.btn-primary{background:linear-gradient(180deg,#137AB0,#0B5A88);border-color:rgba(125,211,245,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 26px rgba(19,122,176,.35);color:#fff}
+.btn-primary:hover{background:linear-gradient(180deg,#1688C3,#0C6497)}
+.btn-wa{color:#86EFAC;border-color:rgba(134,239,172,.3)}
+.btn-wa:hover{color:#BBF7D0}
+.btn-danger{background:linear-gradient(180deg,#B42323,#8A1414);border-color:rgba(252,165,165,.4);color:#fff}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#DCE3EA;cursor:pointer;transition:background .18s}
+.icon-btn:hover{background:rgba(255,255,255,.14);color:#fff}
+.icon-btn.danger{color:#FCA5A5}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid}
+.chip::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.c-ok{color:#6EE7B7;background:rgba(16,185,129,.12);border-color:rgba(110,231,183,.3)}
+.c-aviso{color:#93C5FD;background:rgba(59,130,246,.15);border-color:rgba(147,197,253,.32)}
+.c-prox{color:#FCD34D;background:rgba(245,158,11,.13);border-color:rgba(252,211,77,.32)}
+.c-hoy{color:#FDBA74;background:rgba(249,115,22,.17);border-color:rgba(253,186,116,.38)}
+.c-mor{color:#FCA5A5;background:rgba(239,68,68,.17);border-color:rgba(252,165,165,.38)}
+.c-gray{color:#CBD5E1;background:rgba(148,163,184,.12);border-color:rgba(203,213,225,.25)}
+.tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;color:#9EDCF2;background:rgba(56,189,248,.12);border:1px solid rgba(125,211,245,.25)}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.field label{font-size:12px;font-weight:600;color:#B6C0CB;letter-spacing:.02em}
+.inp{min-height:46px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(8,11,14,.38);color:#F3F6F9;font:500 15px 'Inter',sans-serif;outline:none;color-scheme:dark;width:100%;transition:border-color .18s,box-shadow .18s}
+.inp:focus{border-color:#38BDF8;box-shadow:0 0 0 3px rgba(56,189,248,.25)}
+.inp::placeholder{color:#8994A0}
+select.inp option{background:#1b2026;color:#F3F6F9}
+.hint{font-size:12px;color:#9AA5B1}
+.nav-btn{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-radius:15px;color:#C9D2DB;background:transparent;border:1px solid transparent;font:600 15px 'Inter',sans-serif;cursor:pointer;flex:1 1 200px;text-align:left;transition:background .18s,color .18s}
+.nav-btn:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-btn.on{background:linear-gradient(180deg,rgba(56,189,248,.24),rgba(19,122,176,.16));border-color:rgba(125,211,245,.35);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.nav-badge{margin-left:auto;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#DC2626;color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#C9D2DB;font:600 13px 'Inter',sans-serif;cursor:pointer;white-space:nowrap}
+.pill:hover{background:rgba(255,255,255,.1);color:#fff}
+.pill.on{background:rgba(56,189,248,.2);border-color:rgba(125,211,245,.45);color:#fff}
+.pill-n{font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.1)}
+.kpi{padding:20px 22px;display:flex;flex-direction:column;gap:10px;border-radius:22px}
+.kpi-num{font:700 36px/1 'Space Grotesk',sans-serif;color:#fff}
+.kpi-label{font-size:13px;color:#AEB8C3;font-weight:500;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.row-item{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.grid-head,.crow,.prow{display:grid;gap:12px;align-items:center;padding:10px 18px}
+.crow,.cgrid .grid-head{grid-template-columns:minmax(200px,2fr) 96px 96px 104px 150px 165px 190px}
+.prow,.pgrid .grid-head{grid-template-columns:minmax(220px,2fr) 140px 110px 150px 70px 120px 100px}
+.grid-head{font-size:11px;font-weight:700;color:#A9B3BE;text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid rgba(255,255,255,.1);padding-top:14px;padding-bottom:14px}
+.crow,.prow{border-bottom:1px solid rgba(255,255,255,.06);font-size:14px;transition:background .15s}
+.crow:hover,.prow:hover{background:rgba(255,255,255,.035)}
+.muted{color:#A9B3BE}
+.scroll-x{overflow-x:auto}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(6,8,10,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:flex-start;justify-content:center;padding:48px 16px;overflow:auto;animation:sfFade .2s ease both}
+.modal{width:100%;max-width:640px;padding:28px;border-radius:28px;background:linear-gradient(180deg,rgba(46,53,62,.82),rgba(24,28,33,.88));-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 40px 90px rgba(0,0,0,.55);animation:sfPop .28s cubic-bezier(.2,.9,.3,1.2) both;display:flex;flex-direction:column;gap:20px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.span2{grid-column:1 / -1}
+.err{font-size:13px;color:#FCA5A5;font-weight:600}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;padding:14px 20px;border-radius:18px;font-weight:600;font-size:14px;color:#fff;background:linear-gradient(180deg,rgba(30,120,170,.85),rgba(12,80,120,.88));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(125,211,245,.45);box-shadow:0 20px 50px rgba(0,0,0,.45);animation:sfToast .3s ease both;max-width:calc(100% - 32px)}
+.intro,.outro{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 50%,#17303d 0%,#0c1014 62%,#080a0c 100%);pointer-events:all}
+.intro{animation:sfIntroBg 2.4s ease forwards}
+.intro-logo{width:min(46vmin,340px);height:auto;border-radius:50%;animation:sfIntroLogo 2.4s cubic-bezier(.65,0,.35,1) forwards;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 80px rgba(23,182,212,.45)}
+.outro{animation:sfOutroBg 2.9s ease forwards}
+.outro-logo{width:24vmin;max-width:220px;height:auto;border-radius:50%;animation:sfOutroLogo 2.9s cubic-bezier(.65,0,.35,1) forwards;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 70px rgba(23,182,212,.4)}
+.outro-text{margin-top:28px;text-align:center;animation:sfOutroText 2.9s ease forwards}
+.app-in{animation:sfAppIn 2.4s ease both}
+.login-in{animation:sfFadeUp .7s ease both}
+@keyframes sfDrift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.08)}}
+@keyframes sfFade{from{opacity:0}to{opacity:1}}
+@keyframes sfFadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes sfPop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes sfToast{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes sfIntroBg{0%{opacity:1}70%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes sfIntroLogo{0%{transform:scale(.12);opacity:0}18%{opacity:1}62%{transform:scale(1);opacity:1}100%{transform:scale(6.5);opacity:0}}
+@keyframes sfAppIn{0%,62%{opacity:0;transform:scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes sfOutroBg{0%{opacity:0}14%{opacity:1}100%{opacity:1}}
+@keyframes sfOutroLogo{0%{transform:scale(5);opacity:0}22%{transform:scale(2.6);opacity:1}78%{transform:scale(1);opacity:1}100%{transform:scale(.85);opacity:.9}}
+@keyframes sfOutroText{0%,35%{opacity:0;transform:translateY(16px)}55%{opacity:1;transform:none}100%{opacity:1;transform:none}}
+.slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.slot{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:16px;background:rgba(255,255,255,.035);border:1px dashed rgba(255,255,255,.14);min-height:66px;transition:background .18s,border-color .18s,transform .18s}
+.slot:hover{background:rgba(255,255,255,.07);border-color:rgba(125,211,245,.35)}
+.slot.ocupada{background:linear-gradient(180deg,rgba(56,189,248,.2),rgba(19,122,176,.12));border:1px solid rgba(125,211,245,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.slot.pasada{border-style:solid;border-color:rgba(255,255,255,.06);background:rgba(255,255,255,.015)}
+.slot.pasada .slot-time{color:#A9B3BE}
+.slot.ahora{border:1px solid #38BDF8;box-shadow:0 0 0 3px rgba(56,189,248,.22),inset 0 1px 0 rgba(255,255,255,.2)}
+.slot-time{font:700 16px/1.1 'Space Grotesk',sans-serif;color:#FFFFFF;white-space:nowrap}
+.slot-add{margin-left:auto;padding:0 13px;font-size:13px;color:#9EDCF2}
+.slot-name{flex:1 1 auto;min-width:0;min-height:44px;text-align:left;background:transparent;border:0;color:#FFFFFF;font:600 14px 'Inter',sans-serif;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:10px;padding:0 6px}
+.slot-name:hover{background:rgba(255,255,255,.08)}
+.slot-name:focus-visible{outline:2px solid #38BDF8;outline-offset:2px}
+.view-in{animation:sfViewIn .55s cubic-bezier(.2,.8,.2,1) both}
+.view-in > *{animation:sfRise .6s cubic-bezier(.2,.8,.2,1) both}
+.view-in > *:nth-child(2){animation-delay:.07s}
+.view-in > *:nth-child(3){animation-delay:.14s}
+.view-in > *:nth-child(4){animation-delay:.21s}
+.view-in > *:nth-child(5){animation-delay:.28s}
+.view-in > *:nth-child(n+6){animation-delay:.34s}
+.view-in .kpi{animation:sfRise .6s cubic-bezier(.2,.8,.2,1) both}
+.view-in .kpi:nth-child(2){animation-delay:.05s}
+.view-in .kpi:nth-child(3){animation-delay:.1s}
+.view-in .kpi:nth-child(4){animation-delay:.15s}
+.view-in .kpi:nth-child(5){animation-delay:.2s}
+.view-in .glass{overflow:hidden}
+.view-in .glass::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.13) 50%,transparent 62%);background-size:260% 100%;background-repeat:no-repeat;animation:sfSheen 1.15s cubic-bezier(.4,0,.2,1) .12s both}
+.view-in .row-item,.view-in .crow,.view-in .prow{animation:sfSlideIn .5s cubic-bezier(.2,.8,.2,1) both}
+.view-in .crow:nth-child(n+3),.view-in .prow:nth-child(n+3){animation-delay:.05s}
+.view-in .crow:nth-child(n+5),.view-in .prow:nth-child(n+5){animation-delay:.1s}
+.view-in .crow:nth-child(n+7),.view-in .prow:nth-child(n+7){animation-delay:.15s}
+.view-in .crow:nth-child(n+9),.view-in .prow:nth-child(n+9){animation-delay:.2s}
+.title-in{animation:sfTitle .5s cubic-bezier(.2,.8,.2,1) both}
+.nav-btn.on{animation:sfNavOn .45s cubic-bezier(.2,.9,.3,1.3) both}
+.nav-btn.on svg{animation:sfIconPop .5s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes sfViewIn{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:none}}
+@keyframes sfRise{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes sfSlideIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes sfSheen{from{background-position:130% 0}to{background-position:-30% 0}}
+@keyframes sfTitle{from{opacity:0;transform:translateY(10px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes sfNavOn{0%{transform:scale(.96)}60%{transform:scale(1.025)}100%{transform:none}}
+@keyframes sfIconPop{0%{transform:scale(.7) rotate(-12deg)}70%{transform:scale(1.15) rotate(3deg)}100%{transform:none}}
+@media (max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}.kpi-num{font-size:30px}.modal{padding:22px}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}.view-in,.view-in > *,.view-in .kpi,.view-in .glass::after,.view-in .row-item,.view-in .crow,.view-in .prow,.title-in,.nav-btn.on,.nav-btn.on svg{animation-duration:.01s;animation-delay:0s}}
+</style>
+</helmet>
+<div class="sf-root">
+  <div class="sf-bg" aria-hidden="true">
+    <div class="blob" style="width:620px;height:620px;left:-160px;top:-180px;background:rgba(23,182,212,.30)"></div>
+    <div class="blob" style="width:560px;height:560px;right:-140px;top:12%;background:rgba(100,116,139,.38);animation-delay:-7s"></div>
+    <div class="blob" style="width:700px;height:700px;left:28%;bottom:-320px;background:rgba(29,78,216,.26);animation-delay:-13s"></div>
+    <div class="blob" style="width:380px;height:380px;left:44%;top:22%;background:rgba(203,213,225,.07);animation-delay:-4s"></div>
+  </div>
+
+  <!-- ============ LOGIN ============ -->
+  <sc-if value="{{ showLogin }}" hint-placeholder-val="{{ true }}">
+    <main class="login-in" style="position: relative; z-index: 1; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 32px 16px">
+      <form class="glass" onSubmit="{{ doLogin }}" style="width: 100%; max-width: 420px; padding: 40px 32px 32px; border-radius: 32px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+          <img src="/_blob/777eb85b02ce46cfbfc5d8bb031324a7" alt="Logo de SpaceFit" style="width: 116px; height: 116px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 14px 44px rgba(23,182,212,.32)">
+          <div>
+            <h1 class="h-title" style="margin: 0; font-size: 28px; font-weight: 700; color: #FFFFFF">SpaceFit Gym</h1>
+            <p style="margin: 6px 0 0; color: #A9B3BE; font-size: 14px">Control de clientes, pagos e inventario</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="sf-user">Usuario</label>
+          <input id="sf-user" class="inp" type="text" autocomplete="username" placeholder="Ingrese su usuario" value="{{ loginUser }}" onChange="{{ setLoginUser }}">
+        </div>
+        <div class="field">
+          <label for="sf-pass">Contraseña</label>
+          <input id="sf-pass" class="inp" type="password" autocomplete="current-password" placeholder="Ingrese su contraseña" value="{{ loginPass }}" onChange="{{ setLoginPass }}">
+        </div>
+        <button class="btn btn-primary" type="submit" style="min-height: 52px; font-size: 15px; margin-top: 4px; border-radius: 16px">Iniciar sesión</button>
+        <p style="margin: 0; text-align: center; font-size: 12px; color: #929DA9">Acceso exclusivo para el personal del gimnasio</p>
+      </form>
+    </main>
+  </sc-if>
+
+  <!-- ============ APP ============ -->
+  <sc-if value="{{ showApp }}" hint-placeholder-val="{{ false }}">
+    <div class="app-in" style="position: relative; z-index: 1; min-height: 100vh; display: flex; flex-wrap: wrap; gap: 20px; padding: 20px; align-items: stretch">
+
+      <aside class="glass" style="flex: 1 1 248px; padding: 22px 16px; border-radius: 28px; display: flex; flex-direction: column; gap: 22px">
+        <div style="padding: 4px 8px 0; display: flex; flex-direction: column; gap: 8px">
+          <img src="/_blob/7bb77d44f9778f8c94b98eafbdb3f996" alt="SpaceFit" style="width: 188px; max-width: 100%; height: auto">
+          <span style="font-size: 12px; color: #9AA5B1; font-weight: 500; letter-spacing: .04em">GIMNASIO · PANEL DE CONTROL</span>
+        </div>
+        <nav aria-label="Secciones" style="display: flex; flex-wrap: wrap; gap: 6px">
+          <button type="button" class="nav-btn {{ navCls.inicio }}" onClick="{{ goInicio }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path><path d="M10 21v-6h4v6"></path></svg>
+            Inicio
+          </button>
+          <button type="button" class="nav-btn {{ navCls.clientes }}" onClick="{{ goClientes }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"></path><circle cx="17.5" cy="9" r="2.5"></circle><path d="M17 14.6c2.4.2 4 1.7 4.5 4.4"></path></svg>
+            Clientes
+          </button>
+          <button type="button" class="nav-btn {{ navCls.recordatorios }}" onClick="{{ goRecordatorios }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"></path><path d="M10 20a2.2 2.2 0 0 0 4 0"></path></svg>
+            Recordatorios
+            <sc-if value="{{ hasAlerts }}" hint-placeholder-val="{{ false }}"><span class="nav-badge">{{ alertCount }}</span></sc-if>
+          </button>
+          <button type="button" class="nav-btn {{ navCls.citas }}" onClick="{{ goCitas }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17"></path><path d="M8 3v4M16 3v4"></path><path d="M12 13.5v3l2 1.2"></path></svg>
+            Citas
+            <sc-if value="{{ hasCitasHoy }}" hint-placeholder-val="{{ false }}"><span class="nav-badge" style="background: #137AB0">{{ citasHoyCount }}</span></sc-if>
+          </button>
+          <button type="button" class="nav-btn {{ navCls.inventario }}" onClick="{{ goInventario }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"></path><path d="m3 8 9 5 9-5"></path><path d="M12 13v8"></path></svg>
+            Inventario
+          </button>
+        </nav>
+        <div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 18px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08)">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <div style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg,#137AB0,#0B5A88); font-weight: 700; font-size: 15px; color: #FFFFFF">{{ userInitial }}</div>
+            <div style="display: flex; flex-direction: column; min-width: 0">
+              <strong style="font-size: 14px; color: #FFFFFF; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ userName }}</strong>
+              <span style="font-size: 12px; color: #9AA5B1">Sesión activa</span>
+            </div>
+          </div>
+          <button type="button" class="btn" onClick="{{ doLogout }}" style="width: 100%">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"></path><path d="M10 17l-5-5 5-5"></path><path d="M5 12h11"></path></svg>
+            Cerrar sesión
+          </button>
+        </div>
+      </aside>
+
+      <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <header class="glass" style="padding: 18px 22px; border-radius: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <div style="min-height: 34px; display: flex; align-items: center">
+              <sc-if value="{{ isInicio }}" hint-placeholder-val="{{ true }}"><h2 class="h-title title-in" style="margin: 0; font-size: 26px; font-weight: 700; color: #FFFFFF">Panel principal</h2></sc-if>
+              <sc-if value="{{ isClientes }}" hint-placeholder-val="{{ false }}"><h2 class="h-title title-in" style="margin: 0; font-size: 26px; font-weight: 700; color: #FFFFFF">Clientes</h2></sc-if>
+              <sc-if value="{{ isRecordatorios }}" hint-placeholder-val="{{ false }}"><h2 class="h-title title-in" style="margin: 0; font-size: 26px; font-weight: 700; color: #FFFFFF">Recordatorios de pago</h2></sc-if>
+              <sc-if value="{{ isCitas }}" hint-placeholder-val="{{ false }}"><h2 class="h-title title-in" style="margin: 0; font-size: 26px; font-weight: 700; color: #FFFFFF">Agenda de citas</h2></sc-if>
+              <sc-if value="{{ isInventario }}" hint-placeholder-val="{{ false }}"><h2 class="h-title title-in" style="margin: 0; font-size: 26px; font-weight: 700; color: #FFFFFF">Inventario</h2></sc-if>
+            </div>
+            <span style="font-size: 14px; color: #A9B3BE">{{ greeting }}, {{ userName }} · {{ todayLabel }}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <button type="button" class="icon-btn" aria-label="Ver recordatorios de pago" onClick="{{ goRecordatorios }}" style="position: relative">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"></path><path d="M10 20a2.2 2.2 0 0 0 4 0"></path></svg>
+              <sc-if value="{{ hasAlerts }}" hint-placeholder-val="{{ false }}"><span class="nav-badge" style="position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; font-size: 11px">{{ alertCount }}</span></sc-if>
+            </button>
+            <button type="button" class="btn btn-primary" onClick="{{ openNewClient }}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+              Nuevo cliente
+            </button>
+          </div>
+        </header>
+
+        <!-- ===== INICIO ===== -->
+        <sc-if value="{{ isInicio }}" hint-placeholder-val="{{ true }}">
+          <div class="view-in" style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+          <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px" aria-label="Resumen">
+            <div class="glass kpi"><span class="kpi-label"><span class="dot" style="background: #38BDF8"></span>Clientes activos</span><span class="kpi-num">{{ k.activos }}</span></div>
+            <div class="glass kpi"><span class="kpi-label"><span class="dot" style="background: #6EE7B7"></span>Al día</span><span class="kpi-num">{{ k.aldia }}</span></div>
+            <div class="glass kpi"><span class="kpi-label"><span class="dot" style="background: #FCD34D"></span>Por vencer (1 a 5 días)</span><span class="kpi-num">{{ k.porvencer }}</span></div>
+            <div class="glass kpi"><span class="kpi-label"><span class="dot" style="background: #FDBA74"></span>Vencen hoy</span><span class="kpi-num">{{ k.hoy }}</span></div>
+            <div class="glass kpi"><span class="kpi-label"><span class="dot" style="background: #FCA5A5"></span>Morosos</span><span class="kpi-num">{{ k.moroso }}</span></div>
+          </section>
+          <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+            <section class="glass" style="flex: 2 1 460px; min-width: 0; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+                <div>
+                  <h3 class="h-title" style="margin: 0; font-size: 19px; color: #FFFFFF">Requieren atención</h3>
+                  <p style="margin: 4px 0 0; font-size: 13px; color: #A9B3BE">Mensualidades y quincenas vencidas o por vencer</p>
+                </div>
+                <button type="button" class="btn" onClick="{{ goRecordatorios }}">Ver recordatorios</button>
+              </div>
+              <sc-if value="{{ noAttention }}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0; padding: 18px; border-radius: 16px; background: rgba(255,255,255,.04); color: #A9B3BE; font-size: 14px">Todos los clientes están al día. No hay vencimientos en los próximos 5 días.</p>
+              </sc-if>
+              <sc-for list="{{ attention }}" as="r" hint-placeholder-count="4">
+                <div class="row-item">
+                  <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 200px">
+                    <strong style="font-size: 15px; color: #FFFFFF">{{ r.nombre }}</strong>
+                    <span style="font-size: 13px; color: #A9B3BE">{{ r.plan }} · vence {{ r.vencFmt }} · {{ r.telefonoFmt }}</span>
+                  </div>
+                  <span class="chip {{ r.chipCls }}">{{ r.estadoLabel }}</span>
+                  <div style="display: flex; gap: 8px">
+                    <a class="btn btn-wa" href="{{ r.waLink }}" target="_blank" rel="noopener">WhatsApp</a>
+                    <button type="button" class="btn" onClick="{{ r.onPay }}">Registrar pago</button>
+                  </div>
+                </div>
+              </sc-for>
+            </section>
+            <div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+              <section class="glass" style="padding: 22px; display: flex; flex-direction: column; gap: 14px">
+                <h3 class="h-title" style="margin: 0; font-size: 19px; color: #FFFFFF">Planes activos</h3>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+                  <div style="padding: 16px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); display: flex; flex-direction: column; gap: 6px">
+                    <span style="font-size: 13px; color: #A9B3BE">Mensualidades</span>
+                    <span class="kpi-num" style="font-size: 30px">{{ k.mensual }}</span>
+                  </div>
+                  <div style="padding: 16px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); display: flex; flex-direction: column; gap: 6px">
+                    <span style="font-size: 13px; color: #A9B3BE">Quincenas</span>
+                    <span class="kpi-num" style="font-size: 30px">{{ k.quincena }}</span>
+                  </div>
+                </div>
+              </section>
+              <section class="glass" style="padding: 22px; display: flex; flex-direction: column; gap: 12px">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+                  <h3 class="h-title" style="margin: 0; font-size: 19px; color: #FFFFFF">Citas de hoy</h3>
+                  <button type="button" class="btn" onClick="{{ goCitasHoy }}">Ver agenda</button>
+                </div>
+                <sc-if value="{{ noCitasHoy }}" hint-placeholder-val="{{ false }}">
+                  <p style="margin: 0; font-size: 14px; color: #A9B3BE">No hay citas agendadas para hoy.</p>
+                </sc-if>
+                <sc-for list="{{ citasHoy }}" as="ct" hint-placeholder-count="3">
+                  <div style="display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.07)">
+                    <span class="tag" style="min-width: 92px; justify-content: center; font-size: 12px">{{ ct.inicio }}</span>
+                    <span style="font-size: 14px; font-weight: 600; color: #FFFFFF; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ ct.nombre }}</span>
+                  </div>
+                </sc-for>
+              </section>
+              <section class="glass" style="padding: 22px; display: flex; flex-direction: column; gap: 12px">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+                  <h3 class="h-title" style="margin: 0; font-size: 19px; color: #FFFFFF">Inventario bajo</h3>
+                  <button type="button" class="btn" onClick="{{ goInventario }}">Ver todo</button>
+                </div>
+                <sc-if value="{{ noLowStock }}" hint-placeholder-val="{{ false }}">
+                  <p style="margin: 0; font-size: 14px; color: #A9B3BE">Todo el inventario está sobre el mínimo.</p>
+                </sc-if>
+                <sc-for list="{{ lowStock }}" as="p" hint-placeholder-count="3">
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.07)">
+                    <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                      <span style="font-size: 14px; font-weight: 600; color: #FFFFFF">{{ p.nombre }}</span>
+                      <span style="font-size: 12px; color: #A9B3BE">{{ p.cat }} · quedan {{ p.stock }}</span>
+                    </div>
+                    <span class="chip {{ p.chipCls }}">{{ p.estadoLabel }}</span>
+                  </div>
+                </sc-for>
+              </section>
+            </div>
+          </div>
+        </div>
+        </sc-if>
+
+        <!-- ===== CLIENTES ===== -->
+        <sc-if value="{{ isClientes }}" hint-placeholder-val="{{ false }}">
+          <div class="view-in" style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+          <section class="glass" style="padding: 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+            <div style="position: relative; flex: 1 1 260px; min-width: 0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA5B1" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 14px; top: 14px"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+              <input class="inp" type="search" aria-label="Buscar cliente" placeholder="Buscar por nombre, teléfono o combo" value="{{ q }}" onChange="{{ setQ }}" style="padding-left: 42px">
+            </div>
+            <div role="group" aria-label="Filtrar por estado" style="display: flex; flex-wrap: wrap; gap: 8px">
+              <sc-for list="{{ pills }}" as="p" hint-placeholder-count="5">
+                <button type="button" class="pill {{ p.cls }}" aria-pressed="{{ p.pressed }}" onClick="{{ p.pick }}">{{ p.label }} <span class="pill-n">{{ p.count }}</span></button>
+              </sc-for>
+            </div>
+          </section>
+          <section class="glass" style="padding: 6px 0; border-radius: 24px">
+            <div class="scroll-x">
+              <div class="cgrid" style="min-width: 1080px">
+                <div class="grid-head">
+                  <span>Cliente</span><span>Teléfono</span><span>Pago</span><span>Vencimiento</span><span>Plan · Método</span><span>Estado</span><span style="text-align: right">Acciones</span>
+                </div>
+                <sc-if value="{{ noClients }}" hint-placeholder-val="{{ false }}">
+                  <p style="margin: 0; padding: 28px 18px; color: #A9B3BE; font-size: 14px">No hay clientes que coincidan con la búsqueda o el filtro.</p>
+                </sc-if>
+                <sc-for list="{{ clientRows }}" as="c" hint-placeholder-count="8">
+                  <div class="crow">
+                    <div style="display: flex; flex-direction: column; gap: 5px; min-width: 0">
+                      <strong style="font-size: 14px; color: #FFFFFF">{{ c.nombre }}</strong>
+                      <sc-if value="{{ c.hasCombo }}" hint-placeholder-val="{{ false }}"><span class="tag" style="align-self: flex-start">{{ c.comboTxt }}</span></sc-if>
+                    </div>
+                    <span class="muted">{{ c.telefonoFmt }}</span>
+                    <span class="muted">{{ c.pagoFmt }}</span>
+                    <span style="color: #FFFFFF; font-weight: 600">{{ c.vencFmt }}</span>
+                    <span class="muted">{{ c.planMetodo }}</span>
+                    <span><span class="chip {{ c.chipCls }}">{{ c.estadoLabel }}</span></span>
+                    <div style="display: flex; justify-content: flex-end; gap: 8px">
+                      <button type="button" class="btn" onClick="{{ c.onPay }}" style="padding: 0 13px">Pago</button>
+                      <button type="button" class="icon-btn" aria-label="Editar a {{ c.nombre }}" onClick="{{ c.onEdit }}">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"></path><path d="m13.5 6.5 4 4"></path></svg>
+                      </button>
+                      <button type="button" class="icon-btn danger" aria-label="Eliminar a {{ c.nombre }}" onClick="{{ c.onDelete }}">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path></svg>
+                      </button>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </section>
+        </div>
+        </sc-if>
+
+        <!-- ===== RECORDATORIOS ===== -->
+        <sc-if value="{{ isRecordatorios }}" hint-placeholder-val="{{ false }}">
+          <div class="view-in" style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+          <section class="glass" style="padding: 18px 22px; display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center">
+            <strong style="font-size: 14px; color: #FFFFFF">Cómo se calcula:</strong>
+            <span class="chip c-ok">Más de 5 días · al día</span>
+            <span class="chip c-aviso">4 a 5 días · todavía bien, aviso</span>
+            <span class="chip c-prox">1 a 3 días · próximo a vencer</span>
+            <span class="chip c-hoy">0 días · vence hoy</span>
+            <span class="chip c-mor">Pasó la fecha · moroso</span>
+          </section>
+          <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+            <section class="glass" style="padding: 22px; display: flex; flex-direction: column; gap: 14px">
+              <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+                <span class="chip {{ g.cls }}">{{ g.title }}</span>
+                <span style="font: 700 20px 'Space Grotesk', sans-serif; color: #FFFFFF">{{ g.count }}</span>
+                <span style="font-size: 13px; color: #A9B3BE">{{ g.desc }}</span>
+              </div>
+              <sc-if value="{{ g.empty }}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0; font-size: 14px; color: #9AA5B1">Nadie en esta lista.</p>
+              </sc-if>
+              <sc-for list="{{ g.items }}" as="r" hint-placeholder-count="2">
+                <div class="row-item">
+                  <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 220px">
+                    <strong style="font-size: 15px; color: #FFFFFF">{{ r.nombre }}</strong>
+                    <span style="font-size: 13px; color: #A9B3BE">{{ r.plan }} · pagó {{ r.pagoFmt }} · vence {{ r.vencFmt }} · {{ r.telefonoFmt }}</span>
+                  </div>
+                  <span class="chip {{ r.chipCls }}">{{ r.estadoLabel }}</span>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                    <a class="btn btn-wa" href="{{ r.waLink }}" target="_blank" rel="noopener">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5Z"></path></svg>
+                      Enviar recordatorio
+                    </a>
+                    <button type="button" class="btn btn-primary" onClick="{{ r.onPay }}">Registrar pago</button>
+                  </div>
+                </div>
+              </sc-for>
+            </section>
+          </sc-for>
+        </div>
+        </sc-if>
+
+        <!-- ===== CITAS ===== -->
+        <sc-if value="{{ isCitas }}" hint-placeholder-val="{{ false }}">
+          <div class="view-in" style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+          <section class="glass" style="padding: 18px 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+            <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+              <span style="font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #9EDCF2">AGENDA DEL INSTRUCTOR</span>
+              <h3 class="h-title" style="margin: 0; font-size: 22px; color: #FFFFFF">{{ ag.label }}</h3>
+              <span style="font-size: 13px; color: #A9B3BE">{{ ag.count }} citas · {{ ag.libres }} espacios libres · de 5:00 a. m. a 10:00 p. m., cada 30 minutos</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+              <button type="button" class="icon-btn" aria-label="Día anterior" onClick="{{ agPrev }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg></button>
+              <button type="button" class="btn {{ ag.hoyCls }}" onClick="{{ agHoy }}">Hoy</button>
+              <button type="button" class="icon-btn" aria-label="Día siguiente" onClick="{{ agNext }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>
+              <input class="inp" type="date" aria-label="Elegir fecha de la agenda" value="{{ ag.fecha }}" onChange="{{ agSetFecha }}" style="width: auto">
+            </div>
+          </section>
+          <sc-for list="{{ ag.groups }}" as="g" hint-placeholder-count="3">
+            <section class="glass" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+              <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap">
+                <h3 class="h-title" style="margin: 0; font-size: 18px; color: #FFFFFF">{{ g.title }}</h3>
+                <span style="font-size: 13px; color: #A9B3BE">{{ g.rango }} · {{ g.ocupadas }} de {{ g.total }} ocupados</span>
+              </div>
+              <div class="slot-grid">
+                <sc-for list="{{ g.slots }}" as="sl" hint-placeholder-count="6">
+                  <div class="slot {{ sl.cls }}">
+                    <div style="display: flex; flex-direction: column; gap: 2px; flex: 0 0 92px">
+                      <span class="slot-time">{{ sl.inicio }}</span>
+                      <span style="font-size: 12px; color: #9AA5B1">hasta {{ sl.fin }}</span>
+                    </div>
+                    <sc-if value="{{ sl.libre }}" hint-placeholder-val="{{ true }}">
+                      <button type="button" class="btn slot-add" aria-label="Agregar cita a las {{ sl.inicio }}" onClick="{{ sl.add }}">+ Agregar</button>
+                    </sc-if>
+                    <sc-if value="{{ sl.ocupada }}" hint-placeholder-val="{{ false }}">
+                      <button type="button" class="slot-name" aria-label="Editar la cita de {{ sl.nombre }}" onClick="{{ sl.edit }}">{{ sl.nombre }}</button>
+                      <button type="button" class="icon-btn danger" aria-label="Eliminar la cita de {{ sl.nombre }}" onClick="{{ sl.del }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path></svg></button>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+          </sc-for>
+          </div>
+        </sc-if>
+
+        <!-- ===== INVENTARIO ===== -->
+        <sc-if value="{{ isInventario }}" hint-placeholder-val="{{ false }}">
+          <div class="view-in" style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+          <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px" aria-label="Resumen de inventario">
+            <div class="glass kpi"><span class="kpi-label"><span class="dot" style="background: #38BDF8"></span>Productos</span><span class="kpi-num">{{ inv.total }}</span></div>
+            <div class="glass kpi"><span class="kpi-label"><span class="dot" style="background: #94A3B8"></span>Unidades en stock</span><span class="kpi-num">{{ inv.unidades }}</span></div>
+            <div class="glass kpi"><span class="kpi-label"><span class="dot" style="background: #6EE7B7"></span>Valor del inventario</span><span class="kpi-num" style="font-size: 30px">{{ inv.valor }}</span></div>
+            <div class="glass kpi"><span class="kpi-label"><span class="dot" style="background: #FCD34D"></span>Bajos o agotados</span><span class="kpi-num">{{ inv.bajos }}</span></div>
+          </section>
+          <section class="glass" style="padding: 18px; display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+              <div style="position: relative; flex: 1 1 260px; min-width: 0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA5B1" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 14px; top: 14px"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                <input class="inp" type="search" aria-label="Buscar producto" placeholder="Buscar producto" value="{{ invQ }}" onChange="{{ setInvQ }}" style="padding-left: 42px">
+              </div>
+              <button type="button" class="btn btn-primary" onClick="{{ openNewProduct }}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                Agregar producto
+              </button>
+            </div>
+            <div role="group" aria-label="Filtrar por categoría" style="display: flex; flex-wrap: wrap; gap: 8px">
+              <sc-for list="{{ catPills }}" as="p" hint-placeholder-count="8">
+                <button type="button" class="pill {{ p.cls }}" aria-pressed="{{ p.pressed }}" onClick="{{ p.pick }}">{{ p.label }} <span class="pill-n">{{ p.count }}</span></button>
+              </sc-for>
+            </div>
+          </section>
+          <section class="glass" style="padding: 6px 0; border-radius: 24px">
+            <div class="scroll-x">
+              <div class="pgrid" style="min-width: 920px">
+                <div class="grid-head">
+                  <span>Producto</span><span>Categoría</span><span>Precio</span><span>Stock</span><span>Mínimo</span><span>Estado</span><span style="text-align: right">Acciones</span>
+                </div>
+                <sc-if value="{{ noProducts }}" hint-placeholder-val="{{ false }}">
+                  <p style="margin: 0; padding: 28px 18px; color: #A9B3BE; font-size: 14px">No hay productos en esta vista. Use «Agregar producto» para registrar uno.</p>
+                </sc-if>
+                <sc-for list="{{ productRows }}" as="p" hint-placeholder-count="6">
+                  <div class="prow">
+                    <strong style="font-size: 14px; color: #FFFFFF">{{ p.nombre }}</strong>
+                    <span class="muted">{{ p.cat }}</span>
+                    <span style="color: #FFFFFF; font-weight: 600">{{ p.precioFmt }}</span>
+                    <div style="display: flex; align-items: center; gap: 8px">
+                      <button type="button" class="icon-btn" aria-label="Restar una unidad de {{ p.nombre }}" onClick="{{ p.dec }}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg>
+                      </button>
+                      <strong style="min-width: 28px; text-align: center; font-size: 16px; color: #FFFFFF">{{ p.stock }}</strong>
+                      <button type="button" class="icon-btn" aria-label="Sumar una unidad de {{ p.nombre }}" onClick="{{ p.inc }}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                      </button>
+                    </div>
+                    <span class="muted">{{ p.min }}</span>
+                    <span><span class="chip {{ p.chipCls }}">{{ p.estadoLabel }}</span></span>
+                    <div style="display: flex; justify-content: flex-end; gap: 8px">
+                      <button type="button" class="icon-btn" aria-label="Editar {{ p.nombre }}" onClick="{{ p.onEdit }}">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"></path><path d="m13.5 6.5 4 4"></path></svg>
+                      </button>
+                      <button type="button" class="icon-btn danger" aria-label="Eliminar {{ p.nombre }}" onClick="{{ p.onDelete }}">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path></svg>
+                      </button>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </section>
+        </div>
+        </sc-if>
+      </main>
+    </div>
+  </sc-if>
+
+  <!-- ============ MODAL: CLIENTE ============ -->
+  <sc-if value="{{ modalCliente }}" hint-placeholder-val="{{ false }}">
+    <div class="overlay" onClick="{{ overlayClick }}">
+      <form class="modal" role="dialog" aria-modal="true" aria-label="{{ clientModalTitle }}" onSubmit="{{ saveClient }}">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 class="h-title" style="margin: 0; font-size: 22px; color: #FFFFFF">{{ clientModalTitle }}</h2>
+          <button type="button" class="icon-btn" aria-label="Cerrar" onClick="{{ closeModal }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+        </div>
+        <div class="grid2">
+          <div class="field span2"><label for="fc-nombre">Nombre completo</label><input id="fc-nombre" class="inp" type="text" placeholder="Ej: María Rodríguez Soto" value="{{ f.nombre }}" onChange="{{ set.nombre }}"></div>
+          <div class="field"><label for="fc-tel">Teléfono</label><input id="fc-tel" class="inp" type="tel" inputmode="numeric" placeholder="8888 8888" value="{{ f.telefono }}" onChange="{{ set.telefono }}"></div>
+          <div class="field"><label for="fc-plan">Plan</label>
+            <select id="fc-plan" class="inp" value="{{ f.plan }}" onChange="{{ set.plan }}"><option value="Mensualidad">Mensualidad</option><option value="Quincena">Quincena</option></select>
+          </div>
+          <div class="field"><label for="fc-pago">Fecha de pago</label><input id="fc-pago" class="inp" type="date" value="{{ f.pago }}" onChange="{{ set.pago }}"></div>
+          <div class="field"><label for="fc-venc">Fecha de vencimiento</label><input id="fc-venc" class="inp" type="date" value="{{ f.venc }}" onChange="{{ set.venc }}"></div>
+          <div class="field"><label for="fc-metodo">Método de pago</label>
+            <select id="fc-metodo" class="inp" value="{{ f.metodo }}" onChange="{{ set.metodo }}"><option value="Sinpe">Sinpe</option><option value="Efectivo">Efectivo</option><option value="Tarjeta">Tarjeta</option><option value="Transferencia">Transferencia</option></select>
+          </div>
+          <div class="field"><label for="fc-activo">Estado</label>
+            <select id="fc-activo" class="inp" value="{{ f.activo }}" onChange="{{ set.activo }}"><option value="Activo">Activo</option><option value="Inactivo">Inactivo</option></select>
+          </div>
+          <div class="field span2"><label for="fc-combo">Combo (opcional)</label><input id="fc-combo" class="inp" type="text" placeholder="Ej: Ana y Carlos" value="{{ f.combo }}" onChange="{{ set.combo }}"><span class="hint">Escriba el mismo nombre de combo en cada persona del grupo. El vencimiento se calcula solo según el plan y se puede ajustar.</span></div>
+        </div>
+        <sc-if value="{{ hasFormError }}" hint-placeholder-val="{{ false }}"><span class="err">{{ formError }}</span></sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+          <button type="button" class="btn" onClick="{{ closeModal }}">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar cliente</button>
+        </div>
+      </form>
+    </div>
+  </sc-if>
+
+  <!-- ============ MODAL: PAGO ============ -->
+  <sc-if value="{{ modalPago }}" hint-placeholder-val="{{ false }}">
+    <div class="overlay" onClick="{{ overlayClick }}">
+      <form class="modal" role="dialog" aria-modal="true" aria-label="Registrar pago" onSubmit="{{ savePay }}" style="max-width: 520px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <div>
+            <h2 class="h-title" style="margin: 0; font-size: 22px; color: #FFFFFF">Registrar pago</h2>
+            <p style="margin: 6px 0 0; font-size: 14px; color: #A9B3BE">{{ pay.nombre }} · vencía {{ pay.vencActual }}</p>
+          </div>
+          <button type="button" class="icon-btn" aria-label="Cerrar" onClick="{{ closeModal }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+        </div>
+        <div class="grid2">
+          <div class="field"><label for="fp-pago">Fecha de pago</label><input id="fp-pago" class="inp" type="date" value="{{ f.pago }}" onChange="{{ set.pago }}"></div>
+          <div class="field"><label for="fp-plan">Plan</label>
+            <select id="fp-plan" class="inp" value="{{ f.plan }}" onChange="{{ set.plan }}"><option value="Mensualidad">Mensualidad</option><option value="Quincena">Quincena</option></select>
+          </div>
+          <div class="field span2"><label for="fp-metodo">Método de pago</label>
+            <select id="fp-metodo" class="inp" value="{{ f.metodo }}" onChange="{{ set.metodo }}"><option value="Sinpe">Sinpe</option><option value="Efectivo">Efectivo</option><option value="Tarjeta">Tarjeta</option><option value="Transferencia">Transferencia</option></select>
+          </div>
+        </div>
+        <div style="padding: 16px 18px; border-radius: 18px; background: rgba(56,189,248,.1); border: 1px solid rgba(125,211,245,.3); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+          <span style="font-size: 14px; color: #CFE9F5">Nuevo vencimiento</span>
+          <strong class="h-title" style="font-size: 22px; color: #FFFFFF">{{ pay.nuevoVenc }}</strong>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+          <button type="button" class="btn" onClick="{{ closeModal }}">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Confirmar pago</button>
+        </div>
+      </form>
+    </div>
+  </sc-if>
+
+  <!-- ============ MODAL: PRODUCTO ============ -->
+  <sc-if value="{{ modalProducto }}" hint-placeholder-val="{{ false }}">
+    <div class="overlay" onClick="{{ overlayClick }}">
+      <form class="modal" role="dialog" aria-modal="true" aria-label="{{ productModalTitle }}" onSubmit="{{ saveProduct }}" style="max-width: 560px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 class="h-title" style="margin: 0; font-size: 22px; color: #FFFFFF">{{ productModalTitle }}</h2>
+          <button type="button" class="icon-btn" aria-label="Cerrar" onClick="{{ closeModal }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+        </div>
+        <div class="grid2">
+          <div class="field span2"><label for="fpr-nombre">Nombre del producto</label><input id="fpr-nombre" class="inp" type="text" placeholder="Ej: Creatina monohidratada 300 g" value="{{ f.nombre }}" onChange="{{ set.nombre }}"></div>
+          <div class="field"><label for="fpr-cat">Categoría</label>
+            <select id="fpr-cat" class="inp" value="{{ f.cat }}" onChange="{{ set.cat }}">
+              <option value="Energizantes">Energizantes</option><option value="Creatinas">Creatinas</option><option value="Proteínas">Proteínas</option><option value="Multivitamínicos">Multivitamínicos</option><option value="Pre-entrenos">Pre-entrenos</option><option value="Barritas">Barritas</option><option value="Bebidas">Bebidas</option><option value="Accesorios">Accesorios</option><option value="Otros">Otros</option>
+            </select>
+          </div>
+          <div class="field"><label for="fpr-precio">Precio de venta (₡)</label><input id="fpr-precio" class="inp" type="number" min="0" step="50" inputmode="numeric" placeholder="0" value="{{ f.precio }}" onChange="{{ set.precio }}"></div>
+          <div class="field"><label for="fpr-stock">Cantidad en stock</label><input id="fpr-stock" class="inp" type="number" min="0" step="1" inputmode="numeric" placeholder="0" value="{{ f.stock }}" onChange="{{ set.stock }}"></div>
+          <div class="field"><label for="fpr-min">Stock mínimo (alerta)</label><input id="fpr-min" class="inp" type="number" min="0" step="1" inputmode="numeric" placeholder="0" value="{{ f.min }}" onChange="{{ set.min }}"></div>
+        </div>
+        <sc-if value="{{ hasFormError }}" hint-placeholder-val="{{ false }}"><span class="err">{{ formError }}</span></sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+          <button type="button" class="btn" onClick="{{ closeModal }}">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar producto</button>
+        </div>
+      </form>
+    </div>
+  </sc-if>
+
+  <!-- ============ MODAL: CITA ============ -->
+  <sc-if value="{{ modalCita }}" hint-placeholder-val="{{ false }}">
+    <div class="overlay" onClick="{{ overlayClick }}">
+      <form class="modal" role="dialog" aria-modal="true" aria-label="{{ citaModalTitle }}" onSubmit="{{ saveCita }}" style="max-width: 540px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <div>
+            <h2 class="h-title" style="margin: 0; font-size: 22px; color: #FFFFFF">{{ citaModalTitle }}</h2>
+            <p style="margin: 6px 0 0; font-size: 14px; color: #A9B3BE">Cada cita dura 30 minutos</p>
+          </div>
+          <button type="button" class="icon-btn" aria-label="Cerrar" onClick="{{ closeModal }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+        </div>
+        <div class="grid2">
+          <div class="field span2">
+            <label for="fci-nombre">Cliente</label>
+            <input id="fci-nombre" class="inp" type="text" autocomplete="off" placeholder="Escriba el nombre del cliente" value="{{ f.nombre }}" onChange="{{ set.nombre }}">
+            <sc-if value="{{ hasSugs }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
+                <sc-for list="{{ sugs }}" as="sg" hint-placeholder-count="4">
+                  <button type="button" class="pill" onClick="{{ sg.pick }}">{{ sg.nombre }}</button>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+          <div class="field"><label for="fci-fecha">Fecha</label><input id="fci-fecha" class="inp" type="date" value="{{ f.fecha }}" onChange="{{ set.fecha }}"></div>
+          <div class="field"><label for="fci-hora">Hora</label>
+            <select id="fci-hora" class="inp" value="{{ f.hora }}" onChange="{{ set.hora }}"><option value="05:00">5:00 a. m.</option><option value="05:30">5:30 a. m.</option><option value="06:00">6:00 a. m.</option><option value="06:30">6:30 a. m.</option><option value="07:00">7:00 a. m.</option><option value="07:30">7:30 a. m.</option><option value="08:00">8:00 a. m.</option><option value="08:30">8:30 a. m.</option><option value="09:00">9:00 a. m.</option><option value="09:30">9:30 a. m.</option><option value="10:00">10:00 a. m.</option><option value="10:30">10:30 a. m.</option><option value="11:00">11:00 a. m.</option><option value="11:30">11:30 a. m.</option><option value="12:00">12:00 p. m.</option><option value="12:30">12:30 p. m.</option><option value="13:00">1:00 p. m.</option><option value="13:30">1:30 p. m.</option><option value="14:00">2:00 p. m.</option><option value="14:30">2:30 p. m.</option><option value="15:00">3:00 p. m.</option><option value="15:30">3:30 p. m.</option><option value="16:00">4:00 p. m.</option><option value="16:30">4:30 p. m.</option><option value="17:00">5:00 p. m.</option><option value="17:30">5:30 p. m.</option><option value="18:00">6:00 p. m.</option><option value="18:30">6:30 p. m.</option><option value="19:00">7:00 p. m.</option><option value="19:30">7:30 p. m.</option><option value="20:00">8:00 p. m.</option><option value="20:30">8:30 p. m.</option><option value="21:00">9:00 p. m.</option><option value="21:30">9:30 p. m.</option></select>
+          </div>
+        </div>
+        <sc-if value="{{ hasFormError }}" hint-placeholder-val="{{ false }}"><span class="err">{{ formError }}</span></sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+          <button type="button" class="btn" onClick="{{ closeModal }}">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar cita</button>
+        </div>
+      </form>
+    </div>
+  </sc-if>
+
+  <!-- ============ MODAL: CONFIRMAR ============ -->
+  <sc-if value="{{ modalConfirm }}" hint-placeholder-val="{{ false }}">
+    <div class="overlay" onClick="{{ overlayClick }}">
+      <div class="modal" role="alertdialog" aria-modal="true" aria-label="Confirmar eliminación" style="max-width: 440px">
+        <h2 class="h-title" style="margin: 0; font-size: 22px; color: #FFFFFF">¿Eliminar registro?</h2>
+        <p style="margin: 0; font-size: 15px; color: #C9D2DB; line-height: 1.5">{{ confirmText }}</p>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+          <button type="button" class="btn" onClick="{{ closeModal }}">Cancelar</button>
+          <button type="button" class="btn btn-danger" onClick="{{ doDelete }}">Sí, eliminar</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ============ TOAST ============ -->
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status">{{ toast }}</div>
+  </sc-if>
+
+  <!-- ============ ANIMACIÓN DE ENTRADA ============ -->
+  <sc-if value="{{ showIntro }}" hint-placeholder-val="{{ false }}">
+    <div class="intro" aria-hidden="true">
+      <img class="intro-logo" src="/_blob/777eb85b02ce46cfbfc5d8bb031324a7" alt="">
+    </div>
+  </sc-if>
+
+  <!-- ============ ANIMACIÓN DE SALIDA ============ -->
+  <sc-if value="{{ showOutro }}" hint-placeholder-val="{{ false }}">
+    <div class="outro" role="status">
+      <img class="outro-logo" src="/_blob/777eb85b02ce46cfbfc5d8bb031324a7" alt="Logo de SpaceFit">
+      <div class="outro-text">
+        <p class="h-title" style="margin: 0; font-size: 44px; font-weight: 700; color: #FFFFFF">Hasta luego</p>
+        <p style="margin: 8px 0 0; font-size: 15px; color: #A9B3BE">Sesión cerrada · SpaceFit Gym</p>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this.timers = [];
+    this.toastSeq = 0;
+    this.state = {
+      phase: 'login', loginUser: '', loginPass: '', userName: '',
+      view: 'inicio', q: '', filtro: 'todos', invQ: '', invCat: 'Todas',
+      clients: this.seedClients(), products: this.seedProducts(), nextId: 100,
+      modal: '', form: {}, editId: null, formError: '', confirm: null, toast: '',
+      citas: this.seedCitas(), citaFecha: this.iso(this.today())
+    };
+  }
+
+  componentDidMount() {
+    try {
+      const raw = window.localStorage.getItem('spacefit-gym-demo-v2');
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d && Array.isArray(d.clients) && Array.isArray(d.products)) {
+          this.setState({ clients: d.clients, products: d.products, nextId: d.nextId || 100, citas: Array.isArray(d.citas) ? d.citas : this.state.citas });
+        }
+      }
+    } catch (e) {}
+  }
+
+  componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); }
+
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+
+  persist(patch) {
+    this.setState(patch, () => {
+      try {
+        window.localStorage.setItem('spacefit-gym-demo-v2', JSON.stringify({
+          clients: this.state.clients, products: this.state.products, citas: this.state.citas, nextId: this.state.nextId
+        }));
+      } catch (e) {}
+    });
+  }
+
+  seedClients() {
+    return [
+      { id: 1, nombre: 'Andrea Solís Rojas', telefono: '88112034', pago: '2026-11-18', venc: '2026-12-18', plan: 'Mensualidad', metodo: 'Sinpe', combo: '', activo: true },
+      { id: 2, nombre: 'Marco Jiménez', telefono: '87224310', pago: '2026-11-17', venc: '2026-12-01', plan: 'Quincena', metodo: 'Efectivo', combo: '', activo: true },
+      { id: 3, nombre: 'Daniela Herrera', telefono: '61205587', pago: '2026-11-18', venc: '2026-12-18', plan: 'Mensualidad', metodo: 'Sinpe', combo: 'Daniela y Sofía', activo: true },
+      { id: 4, nombre: 'Sofía Herrera', telefono: '60347712', pago: '2026-11-18', venc: '2026-12-18', plan: 'Mensualidad', metodo: 'Sinpe', combo: 'Daniela y Sofía', activo: true },
+      { id: 5, nombre: 'Valeria Quesada Mora', telefono: '64559021', pago: '2026-11-05', venc: '2026-12-05', plan: 'Mensualidad', metodo: 'Sinpe', combo: '', activo: true },
+      { id: 6, nombre: 'Kevin Araya', telefono: '72013348', pago: '2026-11-06', venc: '2026-12-07', plan: 'Mensualidad', metodo: 'Sinpe', combo: '', activo: true },
+      { id: 7, nombre: 'Luis Fernández', telefono: '62991460', pago: '2026-11-23', venc: '2026-12-23', plan: 'Mensualidad', metodo: 'Sinpe', combo: '', activo: true },
+      { id: 8, nombre: 'Carolina Vega Castro', telefono: '86130975', pago: '2026-11-18', venc: '2026-12-18', plan: 'Mensualidad', metodo: 'Efectivo', combo: 'Carolina y Diego', activo: true },
+      { id: 9, nombre: 'Diego Brenes Ulate', telefono: '88402219', pago: '', venc: '', plan: 'Mensualidad', metodo: 'Efectivo', combo: 'Carolina y Diego', activo: true },
+      { id: 10, nombre: 'José Pablo Campos', telefono: '83906652', pago: '2026-11-02', venc: '2026-12-02', plan: 'Mensualidad', metodo: 'Sinpe', combo: '', activo: true }
+    ];
+  }
+
+  seedCitas() {
+    const t = this.iso(this.today());
+    return [
+      { id: 1001, fecha: t, hora: '06:00', nombre: 'Andrea Solís Rojas' },
+      { id: 1002, fecha: t, hora: '06:30', nombre: 'Kevin Araya' },
+      { id: 1003, fecha: t, hora: '17:00', nombre: 'Luis Fernández' },
+      { id: 1004, fecha: t, hora: '18:30', nombre: 'Daniela Herrera' }
+    ];
+  }
+
+  /* ---------- citas ---------- */
+  slotTimes() { const out = []; for (let m = 5 * 60; m < 22 * 60; m += 30) out.push(this.pad(Math.floor(m / 60)) + ':' + this.pad(m % 60)); return out; }
+  mins(hm) { const p = String(hm || '0:0').split(':').map(Number); return (p[0] || 0) * 60 + (p[1] || 0); }
+  t12(hm) { const m = this.mins(hm), h = Math.floor(m / 60); return ((h % 12) || 12) + ':' + this.pad(m % 60) + (h < 12 ? ' a. m.' : ' p. m.'); }
+  plus30(hm) { const t = this.mins(hm) + 30; return this.pad(Math.floor(t / 60)) + ':' + this.pad(t % 60); }
+  longDate(iso) {
+    const d = this.parse(iso);
+    if (!d) return '';
+    let txt = '';
+    try { txt = d.toLocaleDateString('es-CR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { txt = this.fmt(iso); }
+    return txt.charAt(0).toUpperCase() + txt.slice(1);
+  }
+  shiftDay(n) {
+    const d = this.parse(this.state.citaFecha) || this.today();
+    d.setDate(d.getDate() + n);
+    this.setState({ citaFecha: this.iso(d) });
+  }
+  openCita(hora, cita) {
+    if (cita) this.setState({ modal: 'cita', editId: cita.id, formError: '', form: { nombre: cita.nombre, fecha: cita.fecha, hora: cita.hora } });
+    else this.setState({ modal: 'cita', editId: null, formError: '', form: { nombre: '', fecha: this.state.citaFecha, hora: hora || '05:00' } });
+  }
+  saveCita(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const f = this.state.form;
+    const nombre = String(f.nombre || '').trim();
+    if (!nombre) { this.setState({ formError: 'Escriba el nombre del cliente.' }); return; }
+    if (!this.parse(f.fecha)) { this.setState({ formError: 'Elija la fecha de la cita.' }); return; }
+    const hora = this.slotTimes().indexOf(f.hora) >= 0 ? f.hora : '05:00';
+    const id = this.state.editId;
+    const choque = this.state.citas.find((c) => c.fecha === f.fecha && c.hora === hora && c.id !== id);
+    if (choque) { this.setState({ formError: 'Ese espacio ya está ocupado por ' + choque.nombre + '. Elija otra hora.' }); return; }
+    const obj = { fecha: f.fecha, hora: hora, nombre: nombre };
+    if (id != null) {
+      this.persist({ citas: this.state.citas.map((c) => (c.id === id ? Object.assign({}, c, obj) : c)), modal: '', editId: null, citaFecha: f.fecha });
+      this.showToast('Cita actualizada · ' + this.t12(hora));
+    } else {
+      const nid = this.state.nextId;
+      this.persist({ citas: this.state.citas.concat([Object.assign({ id: nid }, obj)]), nextId: nid + 1, modal: '', editId: null, citaFecha: f.fecha });
+      this.showToast('Cita agendada: ' + nombre + ' · ' + this.t12(hora));
+    }
+  }
+
+  seedProducts() {
+    return [
+      { id: 1, nombre: 'Bebida energizante 473 ml', cat: 'Energizantes', precio: 1500, stock: 24, min: 10 },
+      { id: 2, nombre: 'Creatina monohidratada 300 g', cat: 'Creatinas', precio: 18500, stock: 6, min: 3 },
+      { id: 3, nombre: 'Proteína whey 2 lb', cat: 'Proteínas', precio: 32000, stock: 4, min: 3 },
+      { id: 4, nombre: 'Proteína whey 5 lb', cat: 'Proteínas', precio: 62000, stock: 2, min: 2 },
+      { id: 5, nombre: 'Multivitamínico 60 tabletas', cat: 'Multivitamínicos', precio: 9500, stock: 8, min: 3 },
+      { id: 6, nombre: 'Pre-entreno 30 servicios', cat: 'Pre-entrenos', precio: 21000, stock: 0, min: 2 },
+      { id: 7, nombre: 'Barrita de proteína 60 g', cat: 'Barritas', precio: 1800, stock: 30, min: 12 }
+    ];
+  }
+
+  /* ---------- fechas ---------- */
+  pad(n) { return String(n).padStart(2, '0'); }
+  iso(d) { return d.getFullYear() + '-' + this.pad(d.getMonth() + 1) + '-' + this.pad(d.getDate()); }
+  today() { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  parse(s) {
+    if (!s) return null;
+    const p = String(s).split('-').map(Number);
+    if (p.length !== 3 || p.some((x) => isNaN(x))) return null;
+    return new Date(p[0], p[1] - 1, p[2]);
+  }
+  fmt(s) { const d = this.parse(s); return d ? this.pad(d.getDate()) + '/' + this.pad(d.getMonth() + 1) + '/' + d.getFullYear() : 'Sin fecha'; }
+  addPlan(s, plan) {
+    const d = this.parse(s);
+    if (!d) return '';
+    if (plan === 'Quincena') { d.setDate(d.getDate() + 15); return this.iso(d); }
+    const day = d.getDate();
+    const t = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+    const last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+    t.setDate(Math.min(day, last));
+    return this.iso(t);
+  }
+  daysLeft(s) { const d = this.parse(s); if (!d) return null; return Math.round((d - this.today()) / 86400000); }
+
+  /* Reglas: >5 al día · 4-5 aviso · 1-3 próximo · 0 vence hoy · <0 moroso */
+  status(c) {
+    if (c.activo === false) return { key: 'inactivo', label: 'Inactivo', cls: 'c-gray', days: null };
+    const d = this.daysLeft(c.venc);
+    if (d === null) return { key: 'sinfecha', label: 'Sin fecha de pago', cls: 'c-gray', days: null };
+    if (d < 0) return { key: 'moroso', label: 'Moroso · ' + (-d) + (d === -1 ? ' día' : ' días'), cls: 'c-mor', days: d };
+    if (d === 0) return { key: 'hoy', label: 'Vence hoy', cls: 'c-hoy', days: 0 };
+    if (d <= 3) return { key: 'proximo', label: 'Próximo · ' + d + (d === 1 ? ' día' : ' días'), cls: 'c-prox', days: d };
+    if (d <= 5) return { key: 'aviso', label: 'Aviso · ' + d + ' días', cls: 'c-aviso', days: d };
+    return { key: 'aldia', label: 'Al día · ' + d + ' días', cls: 'c-ok', days: d };
+  }
+
+  waLink(c, st, digits) {
+    const first = String(c.nombre || '').split(' ')[0];
+    const plan = c.plan === 'Quincena' ? 'quincena' : 'mensualidad';
+    const f = this.fmt(c.venc);
+    let msg;
+    if (st.key === 'moroso') msg = 'Hola ' + first + ', le saludamos de SpaceFit Gym. Le recordamos que su ' + plan + ' venció el ' + f + '. ¡Le esperamos para ponerse al día!';
+    else if (st.key === 'hoy') msg = 'Hola ' + first + ', le saludamos de SpaceFit Gym. Le recordamos que su ' + plan + ' vence hoy (' + f + '). ¡Gracias por entrenar con nosotros!';
+    else msg = 'Hola ' + first + ', le saludamos de SpaceFit Gym. Le recordamos que su ' + plan + ' vence el ' + f + ' (en ' + st.days + (st.days === 1 ? ' día' : ' días') + '). ¡Gracias por entrenar con nosotros!';
+    const num = digits.length === 8 ? '506' + digits : digits;
+    return 'https://wa.me/' + num + '?text=' + encodeURIComponent(msg);
+  }
+
+  money(n) { return '₡' + Math.round(Number(n) || 0).toLocaleString('es-CR'); }
+
+  showToast(msg) {
+    const seq = ++this.toastSeq;
+    this.setState({ toast: msg });
+    this.later(() => { if (this.toastSeq === seq) this.setState({ toast: '' }); }, 2800);
+  }
+
+  /* ---------- sesión ---------- */
+  doLogin(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (this.state.phase !== 'login') return;
+    const u = String(this.state.loginUser || '').trim();
+    this.setState({ phase: 'entering', userName: u || 'Recepción', view: 'inicio' });
+    this.later(() => this.setState({ phase: 'app', loginPass: '' }), 2400);
+  }
+  doLogout() {
+    if (this.state.phase !== 'app') return;
+    this.setState({ phase: 'leaving', modal: '' });
+    this.later(() => this.setState({ phase: 'login', loginPass: '' }), 2900);
+  }
+
+  /* ---------- formularios ---------- */
+  setField(k, v) {
+    const form = Object.assign({}, this.state.form, { [k]: v });
+    if (this.state.modal === 'cliente' && (k === 'pago' || k === 'plan') && form.pago) {
+      form.venc = this.addPlan(form.pago, form.plan);
+    }
+    this.setState({ form: form, formError: '' });
+  }
+  closeModal() { this.setState({ modal: '', editId: null, formError: '', confirm: null }); }
+
+  openNewClient() {
+    const t = this.iso(this.today());
+    this.setState({ modal: 'cliente', editId: null, formError: '', form: {
+      nombre: '', telefono: '', plan: 'Mensualidad', metodo: 'Sinpe', pago: t, venc: this.addPlan(t, 'Mensualidad'), combo: '', activo: 'Activo'
+    } });
+  }
+  openEditClient(c) {
+    this.setState({ modal: 'cliente', editId: c.id, formError: '', form: {
+      nombre: c.nombre || '', telefono: c.telefono || '', plan: c.plan || 'Mensualidad', metodo: c.metodo || 'Sinpe',
+      pago: c.pago || '', venc: c.venc || '', combo: c.combo || '', activo: c.activo === false ? 'Inactivo' : 'Activo'
+    } });
+  }
+  saveClient(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const f = this.state.form;
+    const nombre = String(f.nombre || '').trim();
+    if (!nombre) { this.setState({ formError: 'Escriba el nombre del cliente.' }); return; }
+    const obj = {
+      nombre: nombre, telefono: String(f.telefono || '').replace(/\D/g, ''), plan: f.plan || 'Mensualidad', metodo: f.metodo || 'Sinpe',
+      pago: f.pago || '', venc: f.venc || '', combo: String(f.combo || '').trim(), activo: f.activo !== 'Inactivo'
+    };
+    const id = this.state.editId;
+    if (id != null) {
+      this.persist({ clients: this.state.clients.map((c) => (c.id === id ? Object.assign({}, c, obj) : c)), modal: '', editId: null });
+      this.showToast('Cliente actualizado');
+    } else {
+      const nid = this.state.nextId;
+      this.persist({ clients: this.state.clients.concat([Object.assign({ id: nid }, obj)]), nextId: nid + 1, modal: '', editId: null });
+      this.showToast('Cliente agregado: ' + nombre);
+    }
+  }
+
+  openPay(c) {
+    this.setState({ modal: 'pago', editId: c.id, formError: '', form: { pago: this.iso(this.today()), plan: c.plan || 'Mensualidad', metodo: c.metodo || 'Sinpe' } });
+  }
+  savePay(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const f = this.state.form;
+    const id = this.state.editId;
+    const pago = f.pago || this.iso(this.today());
+    const venc = this.addPlan(pago, f.plan);
+    this.persist({
+      clients: this.state.clients.map((c) => (c.id === id ? Object.assign({}, c, { pago: pago, venc: venc, plan: f.plan, metodo: f.metodo, activo: true }) : c)),
+      modal: '', editId: null
+    });
+    this.showToast('Pago registrado · nuevo vencimiento ' + this.fmt(venc));
+  }
+
+  openNewProduct() {
+    const cat = this.state.invCat !== 'Todas' ? this.state.invCat : 'Proteínas';
+    this.setState({ modal: 'producto', editId: null, formError: '', form: { nombre: '', cat: cat, precio: '', stock: '', min: '3' } });
+  }
+  openEditProduct(p) {
+    this.setState({ modal: 'producto', editId: p.id, formError: '', form: { nombre: p.nombre, cat: p.cat, precio: String(p.precio), stock: String(p.stock), min: String(p.min) } });
+  }
+  saveProduct(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const f = this.state.form;
+    const nombre = String(f.nombre || '').trim();
+    if (!nombre) { this.setState({ formError: 'Escriba el nombre del producto.' }); return; }
+    const num = (v) => Math.max(0, Math.round(Number(v) || 0));
+    const obj = { nombre: nombre, cat: f.cat || 'Otros', precio: num(f.precio), stock: num(f.stock), min: num(f.min) };
+    const id = this.state.editId;
+    if (id != null) {
+      this.persist({ products: this.state.products.map((p) => (p.id === id ? Object.assign({}, p, obj) : p)), modal: '', editId: null });
+      this.showToast('Producto actualizado');
+    } else {
+      const nid = this.state.nextId;
+      this.persist({ products: this.state.products.concat([Object.assign({ id: nid }, obj)]), nextId: nid + 1, modal: '', editId: null });
+      this.showToast('Producto agregado al inventario');
+    }
+  }
+  changeStock(id, delta) {
+    this.persist({ products: this.state.products.map((p) => (p.id === id ? Object.assign({}, p, { stock: Math.max(0, (Number(p.stock) || 0) + delta) }) : p)) });
+  }
+
+  askDelete(kind, id, nombre) {
+    const text = kind === 'cliente'
+      ? 'Se eliminará a ' + nombre + ' de la lista de clientes. Esta acción no se puede deshacer.'
+      : kind === 'cita'
+        ? 'Se eliminará la cita de ' + nombre + ' y el espacio quedará libre.'
+        : 'Se eliminará «' + nombre + '» del inventario. Esta acción no se puede deshacer.';
+    this.setState({ modal: 'confirm', confirm: { kind: kind, id: id, text: text } });
+  }
+  doDelete() {
+    const c = this.state.confirm;
+    if (!c) return;
+    if (c.kind === 'cliente') this.persist({ clients: this.state.clients.filter((x) => x.id !== c.id), modal: '', confirm: null });
+    else if (c.kind === 'cita') this.persist({ citas: this.state.citas.filter((x) => x.id !== c.id), modal: '', confirm: null });
+    else this.persist({ products: this.state.products.filter((x) => x.id !== c.id), modal: '', confirm: null });
+    this.showToast('Registro eliminado');
+  }
+
+  /* ---------- vista ---------- */
+  renderVals() {
+    const s = this.state;
+    const ph = s.phase;
+    const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+    const all = s.clients.map((c) => {
+      const st = this.status(c);
+      const digits = String(c.telefono || '').replace(/\D/g, '');
+      return {
+        id: c.id, nombre: c.nombre, plan: c.plan, metodo: c.metodo,
+        planMetodo: c.plan + ' · ' + c.metodo,
+        telefonoFmt: digits.length === 8 ? digits.slice(0, 4) + ' ' + digits.slice(4) : (c.telefono || 'Sin teléfono'),
+        pagoFmt: this.fmt(c.pago), vencFmt: this.fmt(c.venc),
+        hasCombo: !!(c.combo && String(c.combo).trim()), comboTxt: 'Combo: ' + (c.combo || ''),
+        key: st.key, days: st.days, estadoLabel: st.label, chipCls: st.cls,
+        waLink: this.waLink(c, st, digits),
+        search: norm(c.nombre + ' ' + digits + ' ' + (c.combo || '')),
+        onPay: () => this.openPay(c),
+        onEdit: () => this.openEditClient(c),
+        onDelete: () => this.askDelete('cliente', c.id, c.nombre)
+      };
+    });
+    const weight = (r) => (r.key === 'inactivo' ? 2 : r.key === 'sinfecha' ? 1 : 0);
+    all.sort((a, b) => (weight(a) - weight(b)) || ((a.days == null ? 0 : a.days) - (b.days == null ? 0 : b.days)) || String(a.nombre).localeCompare(String(b.nombre), 'es'));
+
+    const by = (k) => all.filter((r) => r.key === k);
+    const morosos = by('moroso'), hoy = by('hoy'), proximos = by('proximo'), avisos = by('aviso'), aldia = by('aldia');
+    const activos = all.filter((r) => r.key !== 'inactivo');
+    const alertCount = morosos.length + hoy.length + proximos.length;
+
+    const filters = {
+      todos: () => true,
+      aldia: (r) => r.key === 'aldia',
+      porvencer: (r) => r.key === 'aviso' || r.key === 'proximo',
+      hoy: (r) => r.key === 'hoy',
+      moroso: (r) => r.key === 'moroso'
+    };
+    const pillDefs = [['todos', 'Todos'], ['aldia', 'Al día'], ['porvencer', 'Por vencer'], ['hoy', 'Vence hoy'], ['moroso', 'Morosos']];
+    const pills = pillDefs.map((d) => ({
+      label: d[1], count: all.filter(filters[d[0]]).length,
+      cls: s.filtro === d[0] ? 'on' : '', pressed: s.filtro === d[0] ? 'true' : 'false',
+      pick: () => this.setState({ filtro: d[0] })
+    }));
+    const q = norm(s.q).trim();
+    const clientRows = all.filter(filters[s.filtro] || filters.todos).filter((r) => !q || r.search.indexOf(q) >= 0);
+
+    const groups = [
+      { title: 'Morosos', desc: 'Ya pasó la fecha de vencimiento.', cls: 'c-mor', items: morosos },
+      { title: 'Vencen hoy', desc: 'La mensualidad o quincena vence hoy mismo.', cls: 'c-hoy', items: hoy },
+      { title: 'Próximos a vencer', desc: 'Faltan 3 días o menos.', cls: 'c-prox', items: proximos },
+      { title: 'Aviso anticipado', desc: 'Faltan 4 o 5 días: todavía está bien, buen momento para avisar.', cls: 'c-aviso', items: avisos }
+    ].map((g) => Object.assign(g, { count: g.items.length, empty: g.items.length === 0 }));
+
+    const attention = morosos.concat(hoy, proximos, avisos).slice(0, 8);
+
+    /* inventario */
+    const CATS = ['Energizantes', 'Creatinas', 'Proteínas', 'Multivitamínicos', 'Pre-entrenos', 'Barritas', 'Bebidas', 'Accesorios', 'Otros'];
+    const prods = s.products.map((p) => {
+      const stock = Number(p.stock) || 0, min = Number(p.min) || 0;
+      const st = stock <= 0 ? { l: 'Agotado', c: 'c-mor', o: 0 } : stock <= min ? { l: 'Stock bajo', c: 'c-prox', o: 1 } : { l: 'Disponible', c: 'c-ok', o: 2 };
+      return {
+        id: p.id, nombre: p.nombre, cat: p.cat, stock: stock, min: min, precio: Number(p.precio) || 0,
+        precioFmt: this.money(p.precio), estadoLabel: st.l, chipCls: st.c, orden: st.o,
+        search: norm(p.nombre + ' ' + p.cat),
+        inc: () => this.changeStock(p.id, 1), dec: () => this.changeStock(p.id, -1),
+        onEdit: () => this.openEditProduct(p), onDelete: () => this.askDelete('producto', p.id, p.nombre)
+      };
+    });
+    const usedCats = CATS.filter((c) => prods.some((p) => p.cat === c));
+    s.products.forEach((p) => { if (usedCats.indexOf(p.cat) < 0 && p.cat) usedCats.push(p.cat); });
+    const catList = ['Todas'].concat(usedCats);
+    if (catList.indexOf(s.invCat) < 0) catList.push(s.invCat);
+    const catPills = catList.map((c) => ({
+      label: c, count: c === 'Todas' ? prods.length : prods.filter((p) => p.cat === c).length,
+      cls: s.invCat === c ? 'on' : '', pressed: s.invCat === c ? 'true' : 'false',
+      pick: () => this.setState({ invCat: c })
+    }));
+    const iq = norm(s.invQ).trim();
+    const productRows = prods
+      .filter((p) => s.invCat === 'Todas' || p.cat === s.invCat)
+      .filter((p) => !iq || p.search.indexOf(iq) >= 0)
+      .sort((a, b) => a.cat.localeCompare(b.cat, 'es') || a.nombre.localeCompare(b.nombre, 'es'));
+    const lowStock = prods.filter((p) => p.orden < 2).sort((a, b) => a.orden - b.orden || a.stock - b.stock).slice(0, 6);
+
+    /* encabezado */
+    const titles = { inicio: 'Panel principal', clientes: 'Clientes', recordatorios: 'Recordatorios de pago', citas: 'Agenda de citas', inventario: 'Inventario' };
+    let todayLabel = '';
+    try { todayLabel = new Date().toLocaleDateString('es-CR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { todayLabel = this.fmt(this.iso(this.today())); }
+    todayLabel = todayLabel.charAt(0).toUpperCase() + todayLabel.slice(1);
+    const h = new Date().getHours();
+    const greeting = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+
+    const f = Object.assign({ nombre: '', telefono: '', plan: 'Mensualidad', metodo: 'Sinpe', pago: '', venc: '', combo: '', activo: 'Activo', cat: 'Otros', precio: '', stock: '', min: '', fecha: '', hora: '05:00' }, s.form);
+    const set = {};
+    ['nombre', 'telefono', 'plan', 'metodo', 'pago', 'venc', 'combo', 'activo', 'cat', 'precio', 'stock', 'min', 'fecha', 'hora'].forEach((k) => {
+      set[k] = (e) => this.setField(k, e && e.target ? e.target.value : e);
+    });
+    const payClient = s.modal === 'pago' ? s.clients.find((c) => c.id === s.editId) : null;
+    const go = (v) => () => this.setState({ view: v });
+
+    /* agenda de citas */
+    const todayIso = this.iso(this.today());
+    const agFecha = s.citaFecha || todayIso;
+    const agDiff = this.daysLeft(agFecha);
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const slotList = this.slotTimes();
+    const delDia = s.citas.filter((c) => c.fecha === agFecha);
+    const mkSlot = (hm) => {
+      const c = delDia.find((x) => x.hora === hm);
+      const m = this.mins(hm);
+      const pasada = agDiff !== null && (agDiff < 0 || (agDiff === 0 && m + 30 <= nowMin));
+      const ahora = agDiff === 0 && nowMin >= m && nowMin < m + 30;
+      return {
+        hm: hm, inicio: this.t12(hm), fin: this.t12(this.plus30(hm)), libre: !c, ocupada: !!c, nombre: c ? c.nombre : '',
+        cls: [c ? 'ocupada' : '', pasada ? 'pasada' : '', ahora ? 'ahora' : ''].join(' ').trim(),
+        add: () => this.openCita(hm, null),
+        edit: () => { if (c) this.openCita(hm, c); },
+        del: () => { if (c) this.askDelete('cita', c.id, c.nombre + ' a las ' + this.t12(hm)); }
+      };
+    };
+    const allSlots = slotList.map(mkSlot);
+    const agGroups = [
+      { title: 'Mañana', rango: '5:00 a. m. a 12:00 p. m.', from: 0, to: 12 * 60 },
+      { title: 'Tarde', rango: '12:00 p. m. a 6:00 p. m.', from: 12 * 60, to: 18 * 60 },
+      { title: 'Noche', rango: '6:00 p. m. a 10:00 p. m.', from: 18 * 60, to: 24 * 60 }
+    ].map((g) => {
+      const sl = allSlots.filter((x) => this.mins(x.hm) >= g.from && this.mins(x.hm) < g.to);
+      return { title: g.title, rango: g.rango, slots: sl, total: sl.length, ocupadas: sl.filter((x) => x.ocupada).length };
+    });
+    const agCount = allSlots.filter((x) => x.ocupada).length;
+    const citasHoyAll = s.citas.filter((c) => c.fecha === todayIso).sort((a, b) => this.mins(a.hora) - this.mins(b.hora));
+    const citasHoy = citasHoyAll.slice(0, 6).map((c) => ({ inicio: this.t12(c.hora), nombre: c.nombre }));
+    let sugs = [];
+    if (s.modal === 'cita') {
+      const cq = norm(f.nombre).trim();
+      sugs = s.clients
+        .filter((c) => c.activo !== false)
+        .filter((c) => !cq || norm(c.nombre).indexOf(cq) >= 0)
+        .filter((c) => norm(c.nombre) !== cq)
+        .slice(0, 6)
+        .map((c) => ({ nombre: c.nombre, pick: () => this.setField('nombre', c.nombre) }));
+    }
+
+    return {
+      showLogin: ph === 'login', showApp: ph !== 'login', showIntro: ph === 'entering', showOutro: ph === 'leaving',
+      loginUser: s.loginUser, loginPass: s.loginPass,
+      setLoginUser: (e) => this.setState({ loginUser: e.target.value }),
+      setLoginPass: (e) => this.setState({ loginPass: e.target.value }),
+      doLogin: (e) => this.doLogin(e), doLogout: () => this.doLogout(),
+      userName: s.userName || 'Recepción', userInitial: String(s.userName || 'R').charAt(0).toUpperCase(),
+
+      isInicio: s.view === 'inicio', isClientes: s.view === 'clientes', isRecordatorios: s.view === 'recordatorios', isInventario: s.view === 'inventario', isCitas: s.view === 'citas',
+      navCls: { inicio: s.view === 'inicio' ? 'on' : '', clientes: s.view === 'clientes' ? 'on' : '', recordatorios: s.view === 'recordatorios' ? 'on' : '', inventario: s.view === 'inventario' ? 'on' : '', citas: s.view === 'citas' ? 'on' : '' },
+      goInicio: go('inicio'), goClientes: go('clientes'), goRecordatorios: go('recordatorios'), goInventario: go('inventario'), goCitas: go('citas'),
+      goCitasHoy: () => this.setState({ view: 'citas', citaFecha: todayIso }),
+      ag: {
+        fecha: agFecha, label: (agDiff === 0 ? 'Hoy · ' : '') + this.longDate(agFecha),
+        count: agCount, libres: slotList.length - agCount, groups: agGroups,
+        hoyCls: agDiff === 0 ? 'btn-primary' : ''
+      },
+      agPrev: () => this.shiftDay(-1), agNext: () => this.shiftDay(1),
+      agHoy: () => this.setState({ citaFecha: todayIso }),
+      agSetFecha: (e) => { const v = e && e.target ? e.target.value : ''; if (this.parse(v)) this.setState({ citaFecha: v }); },
+      citasHoy: citasHoy, noCitasHoy: citasHoy.length === 0, hasCitasHoy: citasHoyAll.length > 0, citasHoyCount: citasHoyAll.length,
+      modalCita: s.modal === 'cita', citaModalTitle: s.editId != null && s.modal === 'cita' ? 'Editar cita' : 'Nueva cita',
+      sugs: sugs, hasSugs: sugs.length > 0, saveCita: (e) => this.saveCita(e),
+      viewTitle: titles[s.view] || 'Panel principal', todayLabel: todayLabel, greeting: greeting,
+      hasAlerts: alertCount > 0, alertCount: alertCount,
+
+      k: {
+        activos: activos.length, aldia: aldia.length, porvencer: avisos.length + proximos.length, hoy: hoy.length, moroso: morosos.length,
+        mensual: activos.filter((r) => r.plan === 'Mensualidad').length, quincena: activos.filter((r) => r.plan === 'Quincena').length
+      },
+      attention: attention, noAttention: attention.length === 0,
+      lowStock: lowStock, noLowStock: lowStock.length === 0,
+
+      q: s.q, setQ: (e) => this.setState({ q: e.target.value }),
+      pills: pills, clientRows: clientRows, noClients: clientRows.length === 0,
+      groups: groups,
+
+      invQ: s.invQ, setInvQ: (e) => this.setState({ invQ: e.target.value }),
+      catPills: catPills, productRows: productRows, noProducts: productRows.length === 0,
+      inv: {
+        total: prods.length,
+        unidades: prods.reduce((a, p) => a + p.stock, 0),
+        valor: this.money(prods.reduce((a, p) => a + p.stock * p.precio, 0)),
+        bajos: prods.filter((p) => p.orden < 2).length
+      },
+
+      modalCliente: s.modal === 'cliente', modalPago: s.modal === 'pago', modalProducto: s.modal === 'producto', modalConfirm: s.modal === 'confirm',
+      clientModalTitle: s.editId != null && s.modal === 'cliente' ? 'Editar cliente' : 'Nuevo cliente',
+      productModalTitle: s.editId != null && s.modal === 'producto' ? 'Editar producto' : 'Agregar producto',
+      f: f, set: set,
+      formError: s.formError, hasFormError: !!s.formError,
+      pay: {
+        nombre: payClient ? payClient.nombre : '',
+        vencActual: payClient ? this.fmt(payClient.venc) : '',
+        nuevoVenc: this.fmt(this.addPlan(f.pago || this.iso(this.today()), f.plan))
+      },
+      openNewClient: () => this.openNewClient(), openNewProduct: () => this.openNewProduct(),
+      saveClient: (e) => this.saveClient(e), savePay: (e) => this.savePay(e), saveProduct: (e) => this.saveProduct(e),
+      closeModal: () => this.closeModal(),
+      overlayClick: (e) => { if (e && e.target === e.currentTarget) this.closeModal(); },
+      confirmText: s.confirm ? s.confirm.text : '', doDelete: () => this.doDelete(),
+      toast: s.toast, hasToast: !!s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
