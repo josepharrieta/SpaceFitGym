@@ -39,3 +39,6 @@ export type Producto = {
   created_at: string;
   updated_at: string;
 };
+
+/** Cuenta del personal, tal como la devuelve /api/usuarios. */
+export type UsuarioDto = { id: string; usuario: string; admin: boolean; creado: string; ultimoAcceso: string | null };

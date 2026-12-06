@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ahoraCR, bloquesDelDia, esMasReciente, colones, estadoStock, productosBajos, requierenAtencion, resumenClientes, resumenInventario, calcularVencimiento, desplazarDia, HORAS, hora12, masMedia, TRAMOS, estadoPago, fechaLarga, filasClientes, formatoFecha, nombreDeUsuario,
+  ahoraCR, bloquesDelDia, errorAlEliminarUsuario, validarContrasena, validarUsuario, esMasReciente, colones, estadoStock, productosBajos, requierenAtencion, resumenClientes, resumenInventario, calcularVencimiento, desplazarDia, HORAS, hora12, masMedia, TRAMOS, estadoPago, fechaLarga, filasClientes, formatoFecha, nombreDeUsuario,
   normalizar, saludo, telefonoFmt, usuarioAEmail, waLink,
 } from './reglas';
 import type { Cita, Cliente, Producto } from './tipos';
@@ -195,5 +195,29 @@ describe('tiempo real', () => {
   it('acepta el mismo instante (el eco de la propia escritura) y fechas ilegibles', () => {
     expect(esMasReciente({ updated_at: '2026-12-06T10:00:00+00:00' }, { updated_at: '2026-12-06T10:00:00+00:00' })).toBe(true);
     expect(esMasReciente({ updated_at: '' }, { updated_at: '2026-12-06T10:00:00+00:00' })).toBe(true);
+  });
+});
+
+describe('usuarios del personal', () => {
+  it('valida el nombre de usuario', () => {
+    expect(validarUsuario('maria.r')).toBeNull();
+    expect(validarUsuario('  Maria  ')).toBeNull();
+    expect(validarUsuario('')).toMatch(/Escriba/);
+    expect(validarUsuario('ma')).toMatch(/3 a 30/);
+    expect(validarUsuario('maría')).toMatch(/3 a 30/);
+    expect(validarUsuario('a@b.com')).toMatch(/sin @/);
+    expect(validarUsuario('x'.repeat(31))).toMatch(/3 a 30/);
+  });
+  it('contraseña: 8 a 72 bytes', () => {
+    expect(validarContrasena('1234567')).toMatch(/8 caracteres/);
+    expect(validarContrasena('12345678')).toBeNull();
+    expect(validarContrasena('x'.repeat(73))).toMatch(/larga/);
+  });
+  it('protege la propia cuenta y al último administrador', () => {
+    const base = { idObjetivo: 'a', idYo: 'b', objetivoEsAdmin: false, totalAdmins: 1 };
+    expect(errorAlEliminarUsuario(base)).toBeNull();
+    expect(errorAlEliminarUsuario({ ...base, idObjetivo: 'b' })).toMatch(/propia cuenta/);
+    expect(errorAlEliminarUsuario({ ...base, objetivoEsAdmin: true })).toMatch(/último administrador/);
+    expect(errorAlEliminarUsuario({ ...base, objetivoEsAdmin: true, totalAdmins: 2 })).toBeNull();
   });
 });

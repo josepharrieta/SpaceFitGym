@@ -254,3 +254,81 @@ export function ModalProducto({ producto, categoria, onCerrar, onGuardar }: { pr
     </Overlay>
   );
 }
+
+/* ---------- Usuarios del personal ---------- */
+export function ModalUsuarioNuevo({ onCerrar, onCrear }: { onCerrar: () => void; onCrear: (usuario: string, clave: string, admin: boolean) => Promise<string | null> }) {
+  const [usuario, setUsuario] = useState('');
+  const [clave, setClave] = useState('');
+  const [admin, setAdmin] = useState(false);
+  const [error, setError] = useState('');
+  const [enviando, setEnviando] = useState(false);
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault();
+    setEnviando(true);
+    const err = await onCrear(usuario, clave, admin);
+    if (err) setError(err);
+    else onCerrar();
+    setEnviando(false);
+  }
+
+  return (
+    <Overlay onCerrar={onCerrar}>
+      <form className="modal" role="dialog" aria-modal="true" aria-label="Nuevo usuario" onSubmit={enviar} style={{ maxWidth: 520 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <h2 className="h-title" style={{ margin: 0, fontSize: 22, color: '#FFFFFF' }}>Nuevo usuario</h2>
+          <button type="button" className="icon-btn" aria-label="Cerrar" onClick={onCerrar}>{X}</button>
+        </div>
+        <div className="grid2">
+          <div className="field span2"><label htmlFor="fu-usuario">Usuario</label><input id="fu-usuario" className="inp" type="text" autoComplete="off" autoCapitalize="none" placeholder="Ej: maria" value={usuario} onChange={(e) => { setUsuario(e.target.value); setError(''); }} /></div>
+          <div className="field span2"><label htmlFor="fu-clave">Contraseña</label><input id="fu-clave" className="inp" type="password" autoComplete="new-password" placeholder="Mínimo 8 caracteres" value={clave} onChange={(e) => { setClave(e.target.value); setError(''); }} /></div>
+          <div className="field span2">
+            <label htmlFor="fu-admin" style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
+              <input id="fu-admin" type="checkbox" checked={admin} onChange={(e) => setAdmin(e.target.checked)} style={{ width: 20, height: 20 }} />
+              Administrador (puede crear, eliminar y cambiar contraseñas de usuarios)
+            </label>
+          </div>
+        </div>
+        {error && <span className="err" role="alert">{error}</span>}
+        <Botones onCerrar={onCerrar} enviar="Crear usuario" enviando={enviando} />
+      </form>
+    </Overlay>
+  );
+}
+
+export function ModalClave({ usuario, onCerrar, onCambiar }: { usuario: string; onCerrar: () => void; onCambiar: (clave: string) => Promise<string | null> }) {
+  const [clave, setClave] = useState('');
+  const [repetir, setRepetir] = useState('');
+  const [error, setError] = useState('');
+  const [enviando, setEnviando] = useState(false);
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault();
+    if (clave !== repetir) { setError('Las contraseñas no coinciden.'); return; }
+    setEnviando(true);
+    const err = await onCambiar(clave);
+    if (err) setError(err);
+    else onCerrar();
+    setEnviando(false);
+  }
+
+  return (
+    <Overlay onCerrar={onCerrar}>
+      <form className="modal" role="dialog" aria-modal="true" aria-label="Cambiar contraseña" onSubmit={enviar} style={{ maxWidth: 480 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <div>
+            <h2 className="h-title" style={{ margin: 0, fontSize: 22, color: '#FFFFFF' }}>Cambiar contraseña</h2>
+            <p style={{ margin: '6px 0 0', fontSize: 14, color: '#A9B3BE' }}>Usuario: {usuario}</p>
+          </div>
+          <button type="button" className="icon-btn" aria-label="Cerrar" onClick={onCerrar}>{X}</button>
+        </div>
+        <div className="grid2">
+          <div className="field span2"><label htmlFor="fk-clave">Nueva contraseña</label><input id="fk-clave" className="inp" type="password" autoComplete="new-password" placeholder="Mínimo 8 caracteres" value={clave} onChange={(e) => { setClave(e.target.value); setError(''); }} /></div>
+          <div className="field span2"><label htmlFor="fk-repetir">Repita la contraseña</label><input id="fk-repetir" className="inp" type="password" autoComplete="new-password" value={repetir} onChange={(e) => { setRepetir(e.target.value); setError(''); }} /></div>
+        </div>
+        {error && <span className="err" role="alert">{error}</span>}
+        <Botones onCerrar={onCerrar} enviar="Guardar contraseña" enviando={enviando} />
+      </form>
+    </Overlay>
+  );
+}

@@ -1,8 +1,8 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
-export type Vista = 'inicio' | 'clientes' | 'recordatorios' | 'citas' | 'inventario';
+export type Vista = 'inicio' | 'clientes' | 'recordatorios' | 'citas' | 'inventario' | 'usuarios';
 
 const TITULOS: Record<Vista, string> = {
   inicio: 'Panel principal',
@@ -10,6 +10,7 @@ const TITULOS: Record<Vista, string> = {
   recordatorios: 'Recordatorios de pago',
   citas: 'Agenda de citas',
   inventario: 'Inventario',
+  usuarios: 'Usuarios',
 };
 
 const svg = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
@@ -20,13 +21,15 @@ const ICONOS: Record<Vista, ReactNode> = {
   recordatorios: <svg {...svg}><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" /><path d="M10 20a2.2 2.2 0 0 0 4 0" /></svg>,
   citas: <svg {...svg}><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17" /><path d="M8 3v4M16 3v4" /><path d="M12 13.5v3l2 1.2" /></svg>,
   inventario: <svg {...svg}><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" /><path d="m3 8 9 5 9-5" /><path d="M12 13v8" /></svg>,
+  usuarios: <svg {...svg}><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6L12 3Z" /><circle cx="12" cy="10" r="2.5" /><path d="M7.8 17c.8-2 2.4-3 4.2-3s3.4 1 4.2 3" /></svg>,
 };
 
-const ORDEN: Vista[] = ['inicio', 'clientes', 'recordatorios', 'citas', 'inventario'];
-const NOMBRES: Record<Vista, string> = { inicio: 'Inicio', clientes: 'Clientes', recordatorios: 'Recordatorios', citas: 'Citas', inventario: 'Inventario' };
+const ORDEN: Vista[] = ['inicio', 'clientes', 'recordatorios', 'citas', 'inventario']; // lo que ve todo el personal
+const NOMBRES: Record<Vista, string> = { inicio: 'Inicio', clientes: 'Clientes', recordatorios: 'Recordatorios', citas: 'Citas', inventario: 'Inventario', usuarios: 'Usuarios' };
 
 type Props = {
   usuario: string;
+  esAdmin: boolean;
   vista: Vista;
   onVista: (v: Vista) => void;
   onLogout: () => void;
@@ -38,17 +41,23 @@ type Props = {
   children: ReactNode;
 };
 
-export default function Shell({ usuario, vista, onVista, onLogout, onNuevoCliente, saludo, fechaHoy, alertas, citasHoy, children }: Props) {
+export default function Shell({ usuario, esAdmin, vista, onVista, onLogout, onNuevoCliente, saludo, fechaHoy, alertas, citasHoy, children }: Props) {
+  // Menú lateral: se puede ocultar y la preferencia queda guardada en este navegador (solo la preferencia, no datos).
+  const [menu, setMenu] = useState(true);
+  useEffect(() => { if (localStorage.getItem('sf-menu') === '0') setMenu(false); }, []);
+  const alternarMenu = () => { localStorage.setItem('sf-menu', menu ? '0' : '1'); setMenu(!menu); };
+  const secciones = esAdmin ? [...ORDEN, 'usuarios' as const] : ORDEN; // usuarios: solo administradores
+
   return (
     <div className="app-in" style={{ position: 'relative', zIndex: 1, minHeight: '100vh', display: 'flex', flexWrap: 'wrap', gap: 20, padding: 20, alignItems: 'stretch' }}>
-      <aside className="glass" style={{ flex: '1 1 248px', padding: '22px 16px', borderRadius: 28, display: 'flex', flexDirection: 'column', gap: 22 }}>
+      {menu && <aside id="menu-lateral" className="glass" style={{ flex: '1 1 248px', padding: '22px 16px', borderRadius: 28, display: 'flex', flexDirection: 'column', gap: 22 }}>
         <div style={{ padding: '4px 8px 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-wordmark.png" alt="SpaceFit" style={{ width: 188, maxWidth: '100%', height: 'auto' }} />
           <span style={{ fontSize: 12, color: '#9AA5B1', fontWeight: 500, letterSpacing: '.04em' }}>GIMNASIO · PANEL DE CONTROL</span>
         </div>
         <nav aria-label="Secciones" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-          {ORDEN.map((v) => (
+          {secciones.map((v) => (
             <button key={v} type="button" className={`nav-btn ${vista === v ? 'on' : ''}`} onClick={() => onVista(v)}>
               {ICONOS[v]}
               {NOMBRES[v]}
@@ -70,15 +79,20 @@ export default function Shell({ usuario, vista, onVista, onLogout, onNuevoClient
             Cerrar sesión
           </button>
         </div>
-      </aside>
+      </aside>}
 
       <main style={{ flex: '999 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
         <header className="glass" style={{ padding: '18px 22px', borderRadius: 24, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 14 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <div style={{ minHeight: 34, display: 'flex', alignItems: 'center' }}>
-              <h2 key={vista} className="h-title title-in" style={{ margin: 0, fontSize: 26, fontWeight: 700, color: '#FFFFFF' }}>{TITULOS[vista]}</h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
+            <button type="button" className="icon-btn" aria-label={menu ? 'Ocultar menú' : 'Mostrar menú'} aria-expanded={menu} aria-controls="menu-lateral" onClick={alternarMenu}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            </button>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div style={{ minHeight: 34, display: 'flex', alignItems: 'center' }}>
+                <h2 key={vista} className="h-title title-in" style={{ margin: 0, fontSize: 26, fontWeight: 700, color: '#FFFFFF' }}>{TITULOS[vista]}</h2>
+              </div>
+              <span suppressHydrationWarning style={{ fontSize: 14, color: '#A9B3BE' }}>{saludo}, {usuario} · {fechaHoy}</span>
             </div>
-            <span suppressHydrationWarning style={{ fontSize: 14, color: '#A9B3BE' }}>{saludo}, {usuario} · {fechaHoy}</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <button type="button" className="icon-btn" aria-label="Ver recordatorios de pago" onClick={() => onVista('recordatorios')} style={{ position: 'relative' }}>

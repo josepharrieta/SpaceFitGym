@@ -21,8 +21,9 @@ npm run dev                    # http://localhost:3000
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API (Project URL) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API Keys (**Publishable key**, empieza con `sb_publishable_`) |
+| `SUPABASE_SECRET_KEY` | *(opcional, solo servidor)* para la sección Usuarios; ver «Administrar usuarios» |
 
-> **Nunca** use la `secret` / `service_role` key en este proyecto ni la suba al repositorio. La app no la necesita.
+> La `secret` / `service_role` key **solo** se usa en el servidor (`SUPABASE_SECRET_KEY`, rutas `/api/usuarios`). Nunca con el prefijo `NEXT_PUBLIC`, ni en el navegador, ni en el repositorio.
 > `.env.local` está en el `.gitignore`; solo `.env.example` (sin llaves) se sube.
 
 ## 2. Base de datos
@@ -42,6 +43,21 @@ El registro público **debe estar apagado**: las políticas dan acceso total a c
    - Password: la que elija.
    - Marque **Auto Confirm User**.
 3. En la pantalla de entrada se escribe solo el usuario (`usuario`); la app le agrega `@spacefitgym.cr`. También funciona escribir un correo completo.
+
+### Administrar usuarios desde la app (sección «Usuarios»)
+
+Los **administradores** ven la sección **Usuarios** en el menú: crean cuentas, cambian contraseñas y eliminan usuarios. El resto del personal no la ve y la API se la niega.
+Para eso el servidor necesita la llave secreta de Supabase. **Esa llave solo va en el servidor**: nunca en el navegador, en el chat ni en el repositorio.
+
+1. Supabase → Project Settings → API Keys → **Secret keys → New secret key**. Cópiela directamente (no la pegue en chats ni correos).
+2. Ponga la llave en la variable **`SUPABASE_SECRET_KEY`** (sin `NEXT_PUBLIC`):
+   - Vercel → Project → Settings → Environment Variables → `SUPABASE_SECRET_KEY` (Production y Preview, marcada como *Sensitive*) → vuelva a desplegar.
+   - En su PC, para probar: una línea `SUPABASE_SECRET_KEY=…` en `.env.local`.
+3. Convierta su cuenta en administrador, **una sola vez**: `supabase/primer-admin.sql` (SQL Editor, cambiando el correo). Cierre sesión y vuelva a entrar.
+4. Desde ahí, los demás administradores se crean en la app, con la casilla «Administrador».
+
+Reglas: no se puede eliminar la propia cuenta ni al último administrador; la contraseña debe tener al menos 8 caracteres.
+Una contraseña cambiada o una cuenta eliminada no cierra de inmediato las sesiones ya abiertas (siguen valiendo hasta que vence su token, cerca de 1 hora).
 
 Para dar de baja a alguien: Authentication → Users → ⋮ → Delete user.
 

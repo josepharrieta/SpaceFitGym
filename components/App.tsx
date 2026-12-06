@@ -5,16 +5,18 @@ import Login from './Login';
 import Panel from './Panel';
 import { crearClienteNavegador } from '@/lib/supabase/client';
 import { nombreDeUsuario, usuarioAEmail } from '@/lib/reglas';
+import { esAdmin as esCuentaAdmin } from '@/lib/supabase/admin-cliente';
 
 type Fase = 'login' | 'entering' | 'app' | 'leaving';
 
 const MS_ENTRADA = 2400;
 const MS_SALIDA = 2900;
 
-export default function App({ usuarioInicial }: { usuarioInicial: string | null }) {
+export default function App({ usuarioInicial, adminInicial }: { usuarioInicial: string | null; adminInicial: boolean }) {
   const supabase = useMemo(() => crearClienteNavegador(), []);
   const [fase, setFase] = useState<Fase>(usuarioInicial ? 'app' : 'login');
   const [usuario, setUsuario] = useState(usuarioInicial ?? '');
+  const [admin, setAdmin] = useState(adminInicial);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -25,6 +27,7 @@ export default function App({ usuarioInicial }: { usuarioInicial: string | null 
     const { data, error } = await supabase.auth.signInWithPassword({ email: usuarioAEmail(u), password: clave });
     if (error || !data.user) return 'Usuario o contraseña incorrectos.';
     setUsuario(nombreDeUsuario(data.user.email));
+    setAdmin(esCuentaAdmin(data.user));
     setFase('entering');
     timer.current = setTimeout(() => setFase('app'), MS_ENTRADA);
     return null;
@@ -41,7 +44,7 @@ export default function App({ usuarioInicial }: { usuarioInicial: string | null 
 
   return (
     <>
-      <Panel supabase={supabase} usuario={usuario} onLogout={logout} />
+      <Panel supabase={supabase} usuario={usuario} esAdmin={admin} onLogout={logout} />
 
       {fase === 'entering' && (
         <div className="intro" aria-hidden="true">

@@ -234,3 +234,26 @@ export function esMasReciente(nuevo: { updated_at: string }, actual: { updated_a
   const b = Date.parse(actual.updated_at);
   return Number.isNaN(a) || Number.isNaN(b) || a >= b;
 }
+
+// ---------- Usuarios del personal ----------
+/** Usuario sin @: 3 a 30 caracteres, minúsculas, números, punto, guion o guion bajo. */
+export function validarUsuario(usuario: string): string | null {
+  const u = usuario.trim().toLowerCase();
+  if (!u) return 'Escriba el nombre de usuario.';
+  if (u.includes('@')) return 'Escriba solo el usuario, sin @.';
+  if (!/^[a-z0-9._-]{3,30}$/.test(u)) return 'El usuario debe tener de 3 a 30 caracteres: letras sin tilde, números, punto, guion o guion bajo.';
+  return null;
+}
+
+export function validarContrasena(clave: string): string | null {
+  if (clave.length < 8) return 'La contraseña debe tener al menos 8 caracteres.';
+  if (new TextEncoder().encode(clave).length > 72) return 'La contraseña es demasiado larga (máximo 72 caracteres).';
+  return null;
+}
+
+/** No se puede eliminar la propia cuenta ni al último administrador (nadie podría volver a administrar usuarios). */
+export function errorAlEliminarUsuario(o: { idObjetivo: string; idYo: string; objetivoEsAdmin: boolean; totalAdmins: number }): string | null {
+  if (o.idObjetivo === o.idYo) return 'No puede eliminar su propia cuenta.';
+  if (o.objetivoEsAdmin && o.totalAdmins <= 1) return 'No se puede eliminar al último administrador.';
+  return null;
+}

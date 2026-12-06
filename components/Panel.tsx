@@ -7,6 +7,7 @@ import Clientes from './Clientes';
 import Inicio from './Inicio';
 import Inventario from './Inventario';
 import Recordatorios from './Recordatorios';
+import Usuarios from './Usuarios';
 import { ModalCita, ModalCliente, ModalConfirmar, ModalPago, ModalProducto } from './Modales';
 import Shell, { type Vista } from './Shell';
 import { fechaLarga, filasClientes, formatoFecha, hora12, normalizar, saludo } from '@/lib/reglas';
@@ -24,7 +25,7 @@ type Modal =
   | { tipo: 'producto'; producto: Producto | null; categoria: Categoria }
   | { tipo: 'confirmar'; texto: string; accion: () => Promise<boolean> };
 
-export default function Panel({ supabase, usuario, onLogout }: { supabase: SupabaseClient; usuario: string; onLogout: () => void }) {
+export default function Panel({ supabase, usuario, esAdmin, onLogout }: { supabase: SupabaseClient; usuario: string; esAdmin: boolean; onLogout: () => void }) {
   const [vista, setVista] = useState<Vista>('inicio');
   const [modal, setModal] = useState<Modal | null>(null);
   const [toast, setToast] = useState('');
@@ -58,7 +59,7 @@ export default function Panel({ supabase, usuario, onLogout }: { supabase: Supab
   return (
     <>
       <Shell
-        usuario={usuario} vista={vista} onVista={setVista} onLogout={onLogout} onNuevoCliente={nuevoCliente}
+        usuario={usuario} esAdmin={esAdmin} vista={vista} onVista={setVista} onLogout={onLogout} onNuevoCliente={nuevoCliente}
         saludo={saludo(ahora.minutos)} fechaHoy={fechaLarga(ahora.fecha)} alertas={alertas} citasHoy={agenda.citas.filter((c) => c.fecha === ahora.fecha).length}
       >
         {vista === 'clientes' ? (
@@ -77,6 +78,8 @@ export default function Panel({ supabase, usuario, onLogout }: { supabase: Supab
             onEditar={(c) => setModal({ tipo: 'cita', cita: c, hora: c.hora })}
             onEliminar={(c) => setModal({ tipo: 'confirmar', texto: `Se eliminará la cita de ${c.cliente_nombre} a las ${hora12(c.hora)} y el espacio quedará libre.`, accion: async () => { const ok = await agenda.eliminar(c.id); if (ok) avisar('Registro eliminado'); return ok; } })}
           />
+        ) : vista === 'usuarios' && esAdmin ? (
+          <Usuarios supabase={supabase} avisar={avisar} />
         ) : vista === 'inventario' ? (
           <Inventario
             productos={inventario.productos} cargando={inventario.cargando}
